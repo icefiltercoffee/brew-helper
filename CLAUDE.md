@@ -2,6 +2,9 @@
 > Its knowledge stays in this folder and never enters `Brain/`. No Steven intern or dashboard reads,
 > cites or surfaces anything from here. When working in this folder, read only this file and the
 > project's own docs — do not load Brain memory, principles or playbooks.
+> **Exception (Joseph, 2026-10-11):** the `neoh-design` skill may be used for design work here, one way only —
+> its taste comes in, this project's design system outranks it, and nothing from here goes back into
+> neoh-design's library, signals or `Brain/`.
 
 # Coffee — Brew Helper
 
