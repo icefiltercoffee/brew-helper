@@ -59,26 +59,33 @@
     '  float inside = smoothstep(355.,361.,s.x) * (1.-smoothstep(419.,425.,s.x))',
     '               * smoothstep(780.,787.,s.y) * (1.-smoothstep(818.,828.,s.y));',
     '  p -= (bob(s, vec2(374.,800.), iceL) + bob(s, vec2(406.,800.), iceR)) * inside;',
-    // grasses
     '  vec3 m = texture(mask, s / vec2(1672., H)).rgb;',
-    '  float breeze = sin(time*1.25) + .45*sin(time*2.9 + s.x*.06) + 1.1*smoothstep(.55,1.,sin(time*.37));',
-    '  p.x += breeze * 1.6 * m.b;',
     '  vec3 col = texture(art, uvOf(p)).rgb;',
-    // blossom branch: its own layer, turning a little about the vase, over the door painted behind it
-    '  if (layered > .5 && s.x < 300. && s.y > 372. && s.y < 648.) {',
-    '    vec2 arm = s - vec2(24., 612.);',
-    '    float turn = .011*sin(time*1.15) + .004*sin(time*2.7 + length(arm)*.03) + .012*smoothstep(.55,1.,sin(time*.37));',
-    '    vec2 from = s + vec2(arm.y, -arm.x) * turn;',
-    '    vec4 back = texture(behind, (s - vec2(0.,370.)) / vec2(420.,280.));',
-    '    vec4 twig = texture(branch, (from - vec2(0.,370.)) / vec2(420.,280.));',
-    '    col = mix(mix(col, back.rgb, back.a), twig.rgb, twig.a);',
-    '  }',
     // remove the painted drops in the neck; the moving stream replaces them
     '  float gone = (1.-smoothstep(3.,4.5,abs(s.x-389.3))) * smoothstep(762.,764.,s.y) * (1.-smoothstep(789.,793.,s.y));',
     '  if (gone > 0.) col = mix(col, mix(texture(art, uvOf(vec2(383.5,s.y))).rgb,',
     '                                    texture(art, uvOf(vec2(395.5,s.y))).rgb, clamp((s.x-385.)/9.,0.,1.)), gone);',
     '  if (m.r > .003) col = mix(col, drift(p, vec2(84., -4.), 10.5, 20., 0), m.r);',
     '  if (m.g > .003) col = mix(col, drift(p, vec2(30., 0.), 29., 5., 1), m.g);',
+    // plants are their own layer, over the door and rocks painted behind them
+    '  if (layered > .5 && s.x < 1040. && s.y > 370. && s.y < 660.) {',
+    '    vec2 from = s;',
+    '    float gust = smoothstep(.55,1.,sin(time*.37));',
+    '    if (s.x < 300.) {',                  // the blossom branch turns a little about the vase
+    '      vec2 arm = s - vec2(24., 612.);',
+    '      float turn = .011*sin(time*1.15) + .004*sin(time*2.7 + length(arm)*.03) + .012*gust;',
+    '      from += vec2(arm.y, -arm.x) * turn;',
+    '    } else {',                           // grass tufts bend from their roots
+    '      float tall = clamp(((s.x < 800. ? 603. : 637.) - s.y) / 45., 0., 1.4);',
+    '      from.x -= (sin(time*1.25 + s.x*.04) + .4*sin(time*2.9 + s.x*.09) + 1.2*gust) * 2.1 * tall;',
+    '    }',
+    '    vec2 cell = vec2(1040., 290.), off = vec2(0., 370.);',
+    '    vec4 back = texture(behind, (s - off) / cell);',
+    '    float own = texture(branch, (s - off) / cell).a;',
+    '    vec4 leaf = texture(branch, (from - off) / cell);',
+    '    col = mix(col, back.rgb, back.a * (1. - m.r * (1. - own)));',   // drifting mist stays
+    '    col = mix(col, leaf.rgb, leaf.a);',
+    '  }',
     // lanterns and door panes: a steady glow that swells very slowly
     '  vec4 glow = vec4(lamp(s,vec2(287.,521.),vec2(52.,44.)), lamp(s,vec2(623.,601.),vec2(40.,48.)),',
     '                   lamp(s,vec2(118.,298.),vec2(42.,70.)), lamp(s,vec2(197.,304.),vec2(42.,70.)));',
@@ -272,7 +279,7 @@
     if (now - last < 30) return;
     var dt = Math.min(0.05, (now - last) / 1000 || 0.033), t = now / 1000;
     last = now;
-    if (scene.classList.contains('bh-gone') || !picture || !maskReady) return;
+    if (!picture || !maskReady) return;
     step(t, dt);
 
     gl.viewport(0, 0, art.width, art.height);

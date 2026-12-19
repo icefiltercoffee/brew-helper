@@ -466,11 +466,15 @@ main{padding:var(--s7) 0 var(--s9)}
    ============================================================================ */
 #bh-scene{position:fixed;inset:0;z-index:0;background:var(--stage);
   opacity:1;visibility:visible;transition:opacity .6s var(--ease-out),visibility .6s var(--ease-out);will-change:opacity}
-#bh-scene.bh-gone{opacity:0;visibility:hidden}      /* handed off to the flavour wheel */
 #bh-bg{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
 .bh-motion{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 /* Content layers sit above the fixed scene. */
 .nav,main,.sg,.foot,#toast{position:relative;z-index:2}
+/* The scene stays behind the whole page. Text that sits straight on it turns cream, like the hero,
+   and the style-guide appendix sits on a panel so it stays readable. */
+#reflection>.sec-head h2,#community>.sec-head h2,.foot{color:#FBF7F0;text-shadow:0 1px 2px rgba(18,14,24,.95),0 0 6px rgba(18,14,24,.9),0 0 18px rgba(18,14,24,.7)}
+.sg{background:transparent;border-top:0}
+.sg>.wrap{background:rgba(236,228,213,.96);border-radius:var(--r-lg);padding-top:var(--s7);padding-bottom:var(--s7);max-width:min(1160px,92vw)}
 
 /* loading state — covers the viewport until the first set is ready */
 #bh-loader{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;
@@ -2436,7 +2440,7 @@ main{padding:var(--s7) 0 var(--s9)}
     </div>
   </section>
 
-  </div><!-- /#bh-story · scene hands off here -->
+  </div><!-- /#bh-story · end of the story -->
 
   <div class="wrap">
 
@@ -4004,8 +4008,8 @@ renderHistory();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 
 <!-- ============================================================================
-     SCENE · one fixed still (portrait and landscape crops). It hands off to the
-     page background at the end of the story, and never touches dashboard state.
+     SCENE · one fixed still (portrait and landscape crops). It stays behind
+     the whole page, and never touches dashboard state.
      ============================================================================ -->
 <script>
 (function(){
@@ -4023,14 +4027,6 @@ renderHistory();
   if (img.complete) ready();
   else { img.addEventListener('load', ready); img.addEventListener('error', ready); }
 
-  /* Hide the scene once the story has scrolled past, and bring it back on the way up. */
-  var story = document.getElementById('bh-story');
-  function handoff(){
-    if (story && window.innerHeight) scene.classList.toggle('bh-gone', story.getBoundingClientRect().bottom <= window.innerHeight);
-  }
-  window.addEventListener('scroll', handoff, { passive:true });
-  window.addEventListener('resize', handoff, { passive:true });
-  window.addEventListener('load', handoff);
 })();
 </script>
 <script src="assets/background/scene-motion.js"></script>

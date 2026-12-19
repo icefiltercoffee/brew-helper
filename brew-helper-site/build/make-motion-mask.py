@@ -1,5 +1,5 @@
 """Writes assets/background/motion-mask.png: where the still is allowed to move.
-R = sea of clouds, G = sky clouds, B = grasses.
+R = sea of clouds, G = sky clouds.
 All coordinates are in the 1672x941 original. Run after replacing the background art."""
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
@@ -39,29 +39,50 @@ mist = ImageChops.multiply(mist, gate(78, 122)).filter(ImageFilter.MinFilter(5))
 sky = area([(300, 268), (1500, 92), (1528, 300), (1535, 440), (300, 440)])
 sky = ImageChops.multiply(sky, gate(55, 90)).filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(5))
 
-grass = area([(505, 568), (545, 558), (578, 578), (570, 600), (512, 602)],
-             [(955, 620), (1018, 618), (1020, 634), (955, 636)]).filter(ImageFilter.GaussianBlur(4))
-sway = grass
-
-Image.merge('RGB', (mist, sky, sway)).resize((836, 471), Image.LANCZOS).save(DIR / 'motion-mask.png', optimize=True)
+Image.merge('RGB', (mist, sky, Image.new('L', SIZE, 0))).resize((836, 471), Image.LANCZOS).save(DIR / 'motion-mask.png', optimize=True)
 print('motion-mask.png written')
 
-# The blossom branch is its own layer. build/blossom-clean.jpg is the same corner painted
-# without the branch; where the two differ is the branch.
+# The blossom branch and the grass tufts are their own layer, so only the plants move and the
+# rocks and door behind them hold still. Each build/*-clean.jpg is a patch painted without the
+# plant; where it differs from the picture is the plant.
 K = 3840 / 1672
-BOX = (0, round(370 * K), round(420 * K), round(650 * K))   # source area 0,370 - 420,650
-full = Image.open(DIR / 'brew-helper-desktop-4k.webp').convert('RGB').crop(BOX)
-clean = Image.open(Path(__file__).with_name('blossom-clean.jpg')).convert('RGB').resize(full.size, Image.LANCZOS)
-r, g, b = ImageChops.difference(full, clean).split()
-diff = ImageChops.lighter(ImageChops.lighter(r, g), b).filter(ImageFilter.MedianFilter(3))
-reach = Image.new('L', full.size, 0)
-ImageDraw.Draw(reach).polygon([(x * K, (y - 370) * K) for x, y in
-                               [(0, 386), (80, 392), (200, 410), (272, 396), (272, 436), (214, 470), (110, 520), (70, 590), (38, 622), (6, 622), (0, 590)]], fill=255)
-matte = ImageChops.multiply(diff.point(lambda v: max(0, min(255, (v - 26) * 14))), reach)
+
+
+def px(x, y):                      # source point -> pixel inside the layer
+    return round(x * K), round(y * K) - round(370 * K)
+
+
+size = px(1040, 660)
+full = Image.open(DIR / 'brew-helper-desktop-4k.webp').convert('RGB').crop((0, round(370 * K), size[0], round(370 * K) + size[1]))
+clean = full.copy()
+matte = Image.new('L', size, 0)
+PATCHES = [
+    ('blossom-clean.jpg', (0, 370, 420, 650), False,
+     [(0, 386), (80, 392), (200, 410), (272, 396), (272, 436), (214, 470), (110, 520), (70, 590), (38, 622), (6, 622), (0, 590)]),
+    ('grass-a-clean.jpg', (480, 525, 630, 625), True,
+     [(482, 560), (505, 538), (565, 528), (592, 548), (606, 575), (606, 612), (482, 612)]),
+    ('grass-b-clean.jpg', (942, 597, 1032, 657), True,
+     [(948, 608), (1028, 606), (1028, 642), (948, 642)]),
+]
+for name, (x0, y0, x1, y1), green_only, outline in PATCHES:
+    at, end = px(x0, y0), px(x1, y1)
+    patch = Image.open(Path(__file__).with_name(name)).convert('RGB').resize((end[0] - at[0], end[1] - at[1]), Image.LANCZOS)
+    clean.paste(patch, at)
+    was = full.crop((*at, *end))
+    r, g, b = ImageChops.difference(was, patch).split()
+    diff = ImageChops.lighter(ImageChops.lighter(r, g), b).filter(ImageFilter.MedianFilter(3))
+    part = diff.point(lambda v: max(0, min(255, (v - (20 if green_only else 26)) * 14)))
+    if green_only:                 # stone is blue-grey; leaves and seed heads are not
+        r, g, b = was.split()
+        leaf = ImageChops.subtract(ImageChops.lighter(r, g), b, 1, 128).point(lambda v: 255 if v > 121 else 0)
+        part = ImageChops.multiply(part, leaf)
+    reach = Image.new('L', was.size, 0)
+    ImageDraw.Draw(reach).polygon([(px(x, y)[0] - at[0], px(x, y)[1] - at[1]) for x, y in outline], fill=255)
+    matte.paste(ImageChops.multiply(part, reach), at)
 matte = matte.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.GaussianBlur(0.8))
 under = matte.point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(13)).filter(ImageFilter.GaussianBlur(3))
 for name, rgb, alpha in (('blossom-branch.webp', full, matte), ('blossom-behind.webp', clean, under)):
     out = rgb.copy()
     out.putalpha(alpha)
     out.save(DIR / name, quality=93, method=6, exact=True)
-print('blossom layers written')
+print('plant layers written')

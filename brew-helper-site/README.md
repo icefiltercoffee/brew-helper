@@ -23,7 +23,7 @@ Cloudflare Pages domain.
 ## The background scene
 
 A fixed, full-viewport still (`#bh-scene`): the dusk mountain café. The page's
-chapters scroll over it, and it fades out after the Brew Plan chapter.
+whole page scrolls over it.
 
 - `assets/background/brew-helper-desktop-4k.webp` — 3840×2160, landscape screens.
 - `assets/background/brew-helper-mobile-4k.webp` — 2160×3840, portrait screens,
@@ -42,8 +42,8 @@ clouds, a soft lantern glow, swaying blossoms and grasses, the pour-over (coffee
 gold ball in a steady stream, bobbing ice) and steam at the left wand (landscape only; the wand is
 outside the portrait crop). With reduced motion or no WebGL2 the plain still shows.
 After replacing the art, run `python3 build/make-motion-mask.py`, which writes
-`motion-mask.png` and the two blossom layers (`build/blossom-clean.jpg` is the same
-corner painted without the branch). Positions in the script are source-image pixels.
+`motion-mask.png` and the two plant layers (`build/*-clean.jpg` are the same patches
+painted without the plants). Positions in the script are source-image pixels.
 
 ## Scroll chapters
 
