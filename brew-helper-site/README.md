@@ -20,39 +20,26 @@ Fonts) and GSAP + ScrollTrigger load from public CDNs. The only local assets are
 the frame images, referenced with **relative paths** so they work from any
 Cloudflare Pages domain.
 
-## The scroll-linked café scene (Apple AirPods technique)
+## The background scene
 
-The scene is one continuous filter-coffee journey shot in a Japanese café window:
-hot water pours from the matte-black gooseneck kettle into the Origami dripper,
-the bed blooms, and coffee threads past the polished metal sphere down into the
-glass carafe. The camera, window, river, sakura, and lighting stay locked across
-every frame.
+A fixed, full-viewport still (`#bh-scene`): the dusk mountain café. The page's
+chapters scroll over it, and it fades out after the Brew Plan chapter.
 
-How it works:
+- `assets/background/brew-helper-desktop-4k.webp` — 3840×2160, landscape screens.
+- `assets/background/brew-helper-mobile-4k.webp` — 2160×3840, portrait screens,
+  cropped around the pour-over stand.
+- `assets/background/brew-helper-background-source.png` — the 1672×941 original.
+  Both exports are resampled from it.
 
-- **A fixed, full-viewport `<canvas>` is the scene.** Being `position:fixed` is
-  the pin — it stays put in the viewport while the dashboard chapters scroll over
-  it. No GSAP pinning gymnastics.
-- **All frames preload behind a loading state.** The first (resting) frame shows
-  the moment it decodes; a progress bar covers the viewport until the whole set
-  is ready.
-- **Scroll maps to the frame index, scrubbed smoothly** (`scrub: 0.35` — small,
-  so the visual never lags behind the cursor). Scrolling down moves the brew
-  forward; scrolling up reverses it exactly. It **never autoplays** and **never
-  mutates any dashboard state** — it is a visual layer only.
-- **Desktop keeps the subject right-of-centre**, leaving the left as negative
-  space where the dashboard chapters float as frosted cards. **Mobile** loads a
-  smaller, portrait-cropped set centred on the brewer, full-bleed behind
-  full-width cards.
-- **`prefers-reduced-motion`:** no scrubbing. A stable key visual is held and
-  every dashboard control stays fully usable.
+The earlier scroll-scrubbed pour sequence is no longer shown. Its frames remain
+in `assets/frames/` and `assets/frames-mobile/`; the code is in git history.
 
 ## Scroll chapters
 
 The four functional dashboard steps play as immersive chapters over the scene;
 the fifth hands the scene off to the interactive flavour wheel.
 
-| # | Chapter          | Scene state shown         | Dashboard content (unchanged)                             |
+| # | Chapter          | Former scene state         | Dashboard content (unchanged)                             |
 |---|------------------|---------------------------|-----------------------------------------------------------|
 | 1 | New Brew         | dry coffee bed            | coffee input + validation, gear/roast selects             |
 | 2 | Coffee           | the bloom                 | bean card, flavour tags, AI read                          |
