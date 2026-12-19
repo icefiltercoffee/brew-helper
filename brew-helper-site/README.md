@@ -29,7 +29,8 @@ chapters scroll over it, and it fades out after the Brew Plan chapter.
 - `assets/background/brew-helper-mobile-4k.webp` — 2160×3840, portrait screens,
   cropped around the pour-over stand.
 - `assets/background/brew-helper-background-source.png` — the 1672×941 original.
-  Both exports are resampled from it.
+  Both exports are refined from it in overlapping tiles with Codex image
+  generation, so their fine detail is redrawn rather than recovered.
 
 The earlier scroll-scrubbed pour sequence is no longer shown. Its frames remain
 in `assets/frames/` and `assets/frames-mobile/`; the code is in git history.
