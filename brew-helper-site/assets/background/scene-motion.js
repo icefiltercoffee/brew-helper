@@ -67,25 +67,6 @@
     '                                    texture(art, uvOf(vec2(395.5,s.y))).rgb, clamp((s.x-385.)/9.,0.,1.)), gone);',
     '  if (m.r > .003) col = mix(col, drift(p, vec2(84., -4.), 10.5, 20., 0), m.r);',
     '  if (m.g > .003) col = mix(col, drift(p, vec2(30., 0.), 29., 5., 1), m.g);',
-    // plants are their own layer, over the door and rocks painted behind them
-    '  if (layered > .5 && s.x < 1040. && s.y > 370. && s.y < 660.) {',
-    '    vec2 from = s;',
-    '    float gust = smoothstep(.55,1.,sin(time*.37));',
-    '    if (s.x < 300.) {',                  // the blossom branch turns a little about the vase
-    '      vec2 arm = s - vec2(24., 612.);',
-    '      float turn = .011*sin(time*1.15) + .004*sin(time*2.7 + length(arm)*.03) + .012*gust;',
-    '      from += vec2(arm.y, -arm.x) * turn;',
-    '    } else {',                           // grass tufts bend from their roots
-    '      float tall = clamp(((s.x < 800. ? 603. : 637.) - s.y) / 45., 0., 1.4);',
-    '      from.x -= (sin(time*1.25 + s.x*.04) + .4*sin(time*2.9 + s.x*.09) + 1.2*gust) * 2.1 * tall;',
-    '    }',
-    '    vec2 cell = vec2(1040., 290.), off = vec2(0., 370.);',
-    '    vec4 back = texture(behind, (s - off) / cell);',
-    '    float own = texture(branch, (s - off) / cell).a;',
-    '    vec4 leaf = texture(branch, (from - off) / cell);',
-    '    col = mix(col, back.rgb, back.a * (1. - m.r * (1. - own)));',   // drifting mist stays
-    '    col = mix(col, leaf.rgb, leaf.a);',
-    '  }',
     // lanterns and door panes: a steady glow that swells very slowly
     '  vec4 glow = vec4(lamp(s,vec2(287.,521.),vec2(52.,44.)), lamp(s,vec2(623.,601.),vec2(40.,48.)),',
     '                   lamp(s,vec2(118.,298.),vec2(42.,70.)), lamp(s,vec2(197.,304.),vec2(42.,70.)));',
