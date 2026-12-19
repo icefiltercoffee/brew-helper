@@ -569,6 +569,10 @@ main{padding:var(--s7) 0 var(--s9)}
   .bh-chapter .fields{grid-template-columns:1fr}
   .bh-chapter #radar{max-width:360px}
 }
+/* Desktop: sections size to their content and sit close together. */
+@media(min-width:901px){
+  main .section{min-height:auto;margin:0;padding:var(--s6) 0}
+}
 
 </style>
 <!-- BH:DATA:START -->
@@ -2574,84 +2578,6 @@ main{padding:var(--s7) 0 var(--s9)}
   </div><!-- /.wrap -->
 </main>
 
-<!-- ============ STYLE-GUIDE APPENDIX (the system, made visible) ============ -->
-<section class="sg" id="system">
-  <div class="wrap">
-    <div class="label" style="margin-bottom:6px">Reference implementation</div>
-    <h1 style="margin-bottom:8px">The design system, in the open</h1>
-    <p class="support" style="max-width:640px;margin-bottom:36px">Every token on this page is defined once and reused everywhere. This appendix shows the palette, type scale, spacing, and controls the dashboard is built from.</p>
-
-    <div class="grid" style="grid-template-columns:1fr;gap:48px">
-
-      <div>
-        <h2>Colour</h2>
-        <p class="support" style="margin-bottom:18px">Warm neutrals carry the page. One accent (roasted terracotta) means "interactive". Semantics stay muted and coffee-adjacent.</p>
-        <div class="swatches">
-          <div class="sw"><div class="chipc" style="background:var(--bg)"></div><div class="cap"><div class="n">Paper</div><div class="h">#F6F1E9</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--surface)"></div><div class="cap"><div class="n">Surface</div><div class="h">#FDFBF7</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--surface-2)"></div><div class="cap"><div class="n">Inset</div><div class="h">#F3ECE0</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--ink)"></div><div class="cap"><div class="n">Ink</div><div class="h">#2B2620</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--ink-2)"></div><div class="cap"><div class="n">Ink-2</div><div class="h">#6A6055</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--accent)"></div><div class="cap"><div class="n">Accent</div><div class="h">#B65E36</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--sage)"></div><div class="cap"><div class="n">Sage</div><div class="h">#6E7A5A</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--success)"></div><div class="cap"><div class="n">Success</div><div class="h">#5F7A52</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--warning)"></div><div class="cap"><div class="n">Warning</div><div class="h">#BE8A2E</div></div></div>
-          <div class="sw"><div class="chipc" style="background:var(--info)"></div><div class="cap"><div class="n">Info</div><div class="h">#4E6E7C</div></div></div>
-        </div>
-      </div>
-
-      <div>
-        <h2>Typography</h2>
-        <p class="support" style="margin-bottom:12px">Fraunces (serif) for warmth and hierarchy; Inter (sans) for everything functional.</p>
-        <div>
-          <div class="type-row"><span class="tk">Display · Fraunces</span><span class="display">Brew it better</span></div>
-          <div class="type-row"><span class="tk">H1 · Fraunces</span><span class="h1">Colombia Risaralda</span></div>
-          <div class="type-row"><span class="tk">H2 · Fraunces</span><span class="h2">What do you want?</span></div>
-          <div class="type-row"><span class="tk">H3 · Inter 600</span><span class="h3">The diagnosis</span></div>
-          <div class="type-row"><span class="tk">Body · Inter 400</span><span class="body">Gentle, even pours protect a delicate washed coffee.</span></div>
-          <div class="type-row"><span class="tk">Support · Inter</span><span class="support">Ranked against your radar.</span></div>
-          <div class="type-row"><span class="tk">Label · Inter 600</span><span class="label">Live priorities</span></div>
-          <div class="type-row"><span class="tk">Micro · Inter</span><span class="micro">reasoning from roast, process &amp; age</span></div>
-        </div>
-      </div>
-
-      <div>
-        <h2>Spacing · 4px base</h2>
-        <p class="support" style="margin-bottom:18px">One rhythm everywhere. Sections breathe at 96; cards pad at 32.</p>
-        <div class="space-row"><span class="lbl">s1 · 4</span><span class="bar" style="width:4px"></span></div>
-        <div class="space-row"><span class="lbl">s2 · 8</span><span class="bar" style="width:8px"></span></div>
-        <div class="space-row"><span class="lbl">s3 · 12</span><span class="bar" style="width:12px"></span></div>
-        <div class="space-row"><span class="lbl">s4 · 16</span><span class="bar" style="width:16px"></span></div>
-        <div class="space-row"><span class="lbl">s5 · 24</span><span class="bar" style="width:24px"></span></div>
-        <div class="space-row"><span class="lbl">s6 · 32</span><span class="bar" style="width:32px"></span></div>
-        <div class="space-row"><span class="lbl">s7 · 48</span><span class="bar" style="width:48px"></span></div>
-        <div class="space-row"><span class="lbl">s8 · 64</span><span class="bar" style="width:64px"></span></div>
-        <div class="space-row"><span class="lbl">s9 · 96</span><span class="bar" style="width:96px"></span></div>
-      </div>
-
-      <div>
-        <h2>Controls</h2>
-        <p class="support" style="margin-bottom:18px">Buttons, chips, tags — one radius language, one motion language.</p>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px">
-          <button class="btn btn-primary">Primary</button>
-          <button class="btn btn-ghost">Ghost</button>
-          <button class="btn btn-quiet">Quiet</button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px">
-          <button class="chip"><span class="dot"></span>Chip</button>
-          <button class="chip" aria-pressed="true"><span class="dot"></span>Selected</button>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-          <span class="tag flavour"><span class="swatch"></span>Flavour tag</span>
-          <span class="tag">Fact tag</span>
-        </div>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<div class="foot">Brew Helper · reference implementation of the design system · grayscale-proofed, then warmed.</div>
 
 <div class="toast" id="toast"><span class="ok">✓</span><span id="toastMsg">Saved to your library</span></div>
 

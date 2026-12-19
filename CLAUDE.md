@@ -77,7 +77,7 @@ Do not treat a design plan, roadmap, wireframe, or proposal as authorisation to 
 |---|---|
 | `Dashboard/Product-Contracts.md` | Functional truth |
 | `Dashboard/Brew-Helper-Master-Design-Plan.md` | Experience architecture + preservation baseline |
-| `brew-helper-site/index.html` | **The one and only dashboard surface.** Deployed to brew-helper.pages.dev. Regression-protected. Also holds the design tokens (`:root`) and the live style-guide appendix (`#system`). |
+| `brew-helper-site/index.html` | **The one and only dashboard surface.** Deployed to brew-helper.pages.dev. Regression-protected. Also holds the design tokens (`:root`). |
 | `Dashboard/*.html` | Low-fi IA wireframes only — **not** implementations. Never deployed. |
 | `Design System/` | Visual language: Visual-Principles, Component-Inventory, Design-Language, token folders (Colors, Typography, Layout, Cards, Charts) |
 | `References/UI_Personality.md` | The AI's voice |

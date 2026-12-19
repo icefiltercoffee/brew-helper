@@ -1,7 +1,7 @@
 # Brew Helper — Design Language
 
 **Type:** The complete visual language · master reference
-**Reference implementation:** `/brew-helper-site/index.html` — the single dashboard surface (every token below lives in its `:root`; the live style-guide appendix renders at `#system`)
+**Reference implementation:** `/brew-helper-site/index.html` — the single dashboard surface (every token below lives in its `:root`)
 **Governed by:** `Visual-Principles.md` · `../References/UI_Personality.md`
 **Token detail:** `/Colors`, `/Typography`, `/Layout`, `/Cards`, `/Charts`
 
