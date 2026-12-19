@@ -1,4 +1,4 @@
-/* Life in the background still: drifting clouds, lantern flicker, swaying blossoms,
+/* Life in the background still: drifting clouds, a soft lantern glow, swaying blossoms,
    the pour-over (coffee over the gold ball, drips, bobbing ice) and steam at the wand.
    A visual layer only: it never reads or changes dashboard state. Without WebGL2, or
    with reduced motion, the plain still stays. All coordinates are in the 1672x941 original. */
@@ -33,11 +33,16 @@
     'float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);',
     '  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }',
     // two half-cycles cross-faded, so the drift never jumps back
-    'vec3 drift(vec2 s, vec2 travel, float period, float churn){',
+    'vec3 cloud(vec2 q, vec3 own, int layer){',
+    '  float ok = smoothstep(.45, .92, texture(mask, q / vec2(1672., H))[layer]);',
+    '  return mix(own, texture(art, uvOf(q)).rgb, ok);',
+    '}',
+    'vec3 drift(vec2 s, vec2 travel, float period, float churn, int layer){',
     '  vec2 w = vec2(noise(s/70. + time*.045), noise(s/55. - time*.038 + 9.)) - .5;',
     '  float a = fract(time/period), b = fract(a + .5);',
-    '  vec3 one = texture(art, uvOf(s - travel*(a-.5) + w*churn)).rgb;',
-    '  vec3 two = texture(art, uvOf(s - travel*(b-.5) + w*churn)).rgb;',
+    '  vec3 own = texture(art, uvOf(s)).rgb;',
+    '  vec3 one = cloud(s - travel*(a-.5) + w*churn, own, layer);',
+    '  vec3 two = cloud(s - travel*(b-.5) + w*churn, own, layer);',
     '  return mix(one, two, abs(a*2.-1.));',
     '}',
     'vec2 bob(vec2 s, vec2 centre, vec3 m){',
@@ -72,17 +77,15 @@
     '  float gone = (1.-smoothstep(3.,4.5,abs(s.x-389.3))) * smoothstep(762.,764.,s.y) * (1.-smoothstep(789.,793.,s.y));',
     '  if (gone > 0.) col = mix(col, mix(texture(art, uvOf(vec2(383.5,s.y))).rgb,',
     '                                    texture(art, uvOf(vec2(395.5,s.y))).rgb, clamp((s.x-385.)/9.,0.,1.)), gone);',
-    '  if (m.r > .003) col = mix(col, drift(p, vec2(84., -4.), 16., 20.), m.r);',
-    '  if (m.g > .003) col = mix(col, drift(p, vec2(22., 0.), 34., 5.), m.g);',
-    // lanterns and door panes: each flame has its own uneven flicker
+    '  if (m.r > .003) col = mix(col, drift(p, vec2(84., -4.), 16., 20., 0), m.r);',
+    '  if (m.g > .003) col = mix(col, drift(p, vec2(22., 0.), 34., 5., 1), m.g);',
+    // lanterns and door panes: a steady glow that swells very slowly
     '  vec4 glow = vec4(lamp(s,vec2(287.,521.),vec2(52.,44.)), lamp(s,vec2(623.,601.),vec2(40.,48.)),',
     '                   lamp(s,vec2(118.,298.),vec2(42.,70.)), lamp(s,vec2(197.,304.),vec2(42.,70.)));',
-    '  vec4 flame = vec4(noise(vec2(time*4.3, 1.)), noise(vec2(time*3.7, 7.)),',
-    '                    noise(vec2(time*2.6, 13.)), noise(vec2(time*2.9, 19.))) - .5;',
-    '  flame += .35*(vec4(noise(vec2(time*11., 3.)), noise(vec2(time*10., 5.)), noise(vec2(time*7., 17.)), noise(vec2(time*8., 23.))) - .5);',
+    '  vec4 breath = .5 + .5*sin(time*vec4(.70,.62,.55,.66) + vec4(0.,1.8,3.4,5.1));',
     '  float warm = smoothstep(.06, .4, col.r - col.b);',
-    '  col *= 1. + dot(glow, flame) * warm * .72;',
-    '  col += vec3(1., .56, .2) * max(0., dot(glow*glow, flame + .12)) * .1;',
+    '  col *= 1. + dot(glow, breath) * warm * .1;',
+    '  col += vec3(1., .58, .24) * dot(glow*glow, .55 + .45*breath) * .06;',
     '  colour = vec4(col, 1.);',
     '}'].join('\n');
 

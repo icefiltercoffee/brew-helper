@@ -28,6 +28,11 @@ def gate(low, high):
 mist = area([(322, 458), (1545, 458), (1545, 600), (1360, 640), (1000, 625), (760, 612),
              (680, 590), (560, 590), (505, 540), (322, 500)],
             holes=[[(1290, 510), (1640, 510), (1640, 840), (1290, 840)]])
+# Cloud is blue; anything warm (lanterns and their light) stays put, with a margin.
+red, _, blue = art.split()
+cool = ImageChops.subtract(blue, red).point(lambda v: 255 if v > 22 else 0).filter(ImageFilter.MinFilter(9))
+ImageDraw.Draw(cool).rectangle((596, 570, 652, 645), fill=0)   # terrace lantern
+mist = ImageChops.multiply(mist, cool)
 mist = ImageChops.multiply(mist, gate(78, 122)).filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(5))
 
 # Sky inside the window opening, stopping short of the roof beam and both rock walls.

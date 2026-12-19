@@ -38,7 +38,7 @@ in `assets/frames/` and `assets/frames-mobile/`; the code is in git history.
 ### Motion layers
 
 `assets/background/scene-motion.js` draws the still with its moving parts: drifting
-clouds, lantern flicker, swaying blossoms and grasses, the pour-over (coffee over the
+clouds, a soft lantern glow, swaying blossoms and grasses, the pour-over (coffee over the
 gold ball, drips, bobbing ice) and steam at the left wand (landscape only; the wand is
 outside the portrait crop). With reduced motion or no WebGL2 the plain still shows.
 After replacing the art, run `python3 build/make-motion-mask.py`, which writes
