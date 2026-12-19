@@ -1,5 +1,5 @@
 /* Life in the background still: drifting clouds, a soft lantern glow, swaying blossoms,
-   the pour-over (coffee over the gold ball, drips, bobbing ice) and steam at the wand.
+   the pour-over (a steady stream over the gold ball, bobbing ice) and steam at the wand.
    A visual layer only: it never reads or changes dashboard state. Without WebGL2, or
    with reduced motion, the plain still stays. All coordinates are in the 1672x941 original. */
 (function () {
@@ -38,7 +38,7 @@
     '  return mix(own, texture(art, uvOf(q)).rgb, ok);',
     '}',
     'vec3 drift(vec2 s, vec2 travel, float period, float churn, int layer){',
-    '  vec2 w = vec2(noise(s/70. + time*.045), noise(s/55. - time*.038 + 9.)) - .5;',
+    '  vec2 w = vec2(noise(s/70. + time*.065), noise(s/55. - time*.055 + 9.)) - .5;',
     '  float a = fract(time/period), b = fract(a + .5);',
     '  vec3 own = texture(art, uvOf(s)).rgb;',
     '  vec3 one = cloud(s - travel*(a-.5) + w*churn, own, layer);',
@@ -73,12 +73,12 @@
     '    vec4 twig = texture(branch, (from - vec2(0.,370.)) / vec2(420.,280.));',
     '    col = mix(mix(col, back.rgb, back.a), twig.rgb, twig.a);',
     '  }',
-    // remove the painted drops in the neck; the moving ones replace them
+    // remove the painted drops in the neck; the moving stream replaces them
     '  float gone = (1.-smoothstep(3.,4.5,abs(s.x-389.3))) * smoothstep(762.,764.,s.y) * (1.-smoothstep(789.,793.,s.y));',
     '  if (gone > 0.) col = mix(col, mix(texture(art, uvOf(vec2(383.5,s.y))).rgb,',
     '                                    texture(art, uvOf(vec2(395.5,s.y))).rgb, clamp((s.x-385.)/9.,0.,1.)), gone);',
-    '  if (m.r > .003) col = mix(col, drift(p, vec2(84., -4.), 16., 20., 0), m.r);',
-    '  if (m.g > .003) col = mix(col, drift(p, vec2(22., 0.), 34., 5., 1), m.g);',
+    '  if (m.r > .003) col = mix(col, drift(p, vec2(84., -4.), 10.5, 20., 0), m.r);',
+    '  if (m.g > .003) col = mix(col, drift(p, vec2(30., 0.), 29., 5., 1), m.g);',
     // lanterns and door panes: a steady glow that swells very slowly
     '  vec4 glow = vec4(lamp(s,vec2(287.,521.),vec2(52.,44.)), lamp(s,vec2(623.,601.),vec2(40.,48.)),',
     '                   lamp(s,vec2(118.,298.),vec2(42.,70.)), lamp(s,vec2(197.,304.),vec2(42.,70.)));',
@@ -151,87 +151,77 @@
   /* ---------- the pour ---------- */
   var BALL = { x: 390, y: 743.6, r: 13.3 };
   var SURFACE = 797, LIP = 763;
-  var drops = [], rings = [], spray = [], nextDrop = 0.3;
-  var ice = [{ y: 0, vy: 0, a: 0, va: 0, phase: 0 }, { y: 0, vy: 0, a: 0, va: 0, phase: 2.4 }];
+  var rings = [], nextRing = 0;
+  var ice = [{ y: 0, a: 0 }, { y: 0, a: 0 }];
 
   function step(t, dt) {
-    if (t >= nextDrop) {
-      drops.push({ y: LIP, v: 14, r: 1.5 + Math.random() * 0.7 });
-      // mostly one by one, now and then a quick pair
-      nextDrop = t + (Math.random() < 0.22 ? 0.13 : 0.45 + Math.random() * 0.45);
-    }
-    for (var i = drops.length - 1; i >= 0; i--) {
-      var d = drops[i];
-      d.v += 260 * dt; d.y += d.v * dt;
-      if (d.y < SURFACE) continue;
-      drops.splice(i, 1);
-      rings.push({ age: 0 });
-      for (var n = 0; n < 3; n++) spray.push({ x: 389.3, y: SURFACE, vx: (Math.random() - 0.5) * 34, vy: -18 - Math.random() * 22, age: 0 });
-      var kick = d.r * 5;
-      ice[0].vy += kick * (0.8 + Math.random() * 0.4); ice[0].va -= 0.16 * d.r;
-      ice[1].vy += kick * (0.6 + Math.random() * 0.4); ice[1].va += 0.14 * d.r;
-    }
-    ice.forEach(function (q) {             // damped spring, knocked by each drop
-      q.vy += (-70 * q.y - 3.2 * q.vy) * dt; q.y += q.vy * dt;
-      q.va += (-55 * q.a - 2.6 * q.va) * dt; q.a += q.va * dt;
+    if (t >= nextRing) { rings.push({ age: 0, x: (Math.random() - 0.5) * 1.6 }); nextRing = t + 0.22; }
+    for (var j = rings.length - 1; j >= 0; j--) if ((rings[j].age += dt) > 0.8) rings.splice(j, 1);
+    // the falling stream keeps the ice gently turning over
+    ice.forEach(function (q, n) {
+      var o = n * 2.4;
+      q.y = Math.sin(t * 2.6 + o) * 1.5 + Math.sin(t * 4.7 + o * 2) * 0.7;
+      q.a = Math.sin(t * 1.9 + o) * 0.07 + Math.sin(t * 3.4 + o) * 0.025;
     });
-    for (var j = rings.length - 1; j >= 0; j--) if ((rings[j].age += dt) > 0.9) rings.splice(j, 1);
-    for (var k = spray.length - 1; k >= 0; k--) {
-      var p = spray[k];
-      p.age += dt; p.vy += 130 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
-      if (p.age > 0.35) spray.splice(k, 1);
-    }
   }
 
-  function bead(x, y, rx, ry, alpha) {
-    c.fillStyle = 'rgba(132,58,12,' + alpha + ')';
-    c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, 6.2832); c.fill();
-    c.fillStyle = 'rgba(255,196,112,' + alpha * 0.85 + ')';
-    c.beginPath(); c.ellipse(x - rx * 0.3, y - ry * 0.3, rx * 0.35, ry * 0.28, 0, 0, 6.2832); c.fill();
+  // one unbroken stream: an amber body with a thin glint that runs with the flow
+  function stream(point, width, t, speed) {
+    function trace() {
+      c.beginPath();
+      for (var u = 0; u <= 1.0001; u += 0.05) { var q = point(u); u ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }
+    }
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    trace(); c.strokeStyle = 'rgba(122,50,8,.92)'; c.lineWidth = width; c.stroke();
+    trace(); c.strokeStyle = 'rgba(205,112,34,.8)'; c.lineWidth = width * 0.55; c.stroke();
+    c.setLineDash([3.5, 2, 1.5, 3]); c.lineDashOffset = -t * speed;
+    trace(); c.strokeStyle = 'rgba(255,200,124,.6)'; c.lineWidth = width * 0.22; c.stroke();
+    c.setLineDash([]);
   }
 
   function pour(t) {
     var cx = BALL.x, cy = BALL.y, r = BALL.r;
-    // thread from the dripper onto the crown of the ball
-    bead(cx - 0.3, cy - r - 1.4, 1.1, 2.6 + Math.sin(t * 9) * 0.5, 0.95);
-    // coffee sheeting over the front of the ball and gathering underneath
-    c.save();
-    c.beginPath(); c.arc(cx, cy, r - 0.2, 0, 6.2832); c.clip();
-    var crown = c.createRadialGradient(cx, cy - r, 0, cx, cy - r, 7);
-    crown.addColorStop(0, 'rgba(104,42,6,.85)'); crown.addColorStop(1, 'rgba(104,42,6,0)');
-    c.fillStyle = crown; c.fillRect(cx - r, cy - r, r * 2, 9);
-    [-0.55, -0.08, 0.42].forEach(function (side, n) {
-      function on(u) {                       // a meridian of the sphere, wandering slightly
+    function meridian(side, sway) {
+      return function (u) {
         var lat = -1.5708 + u * 3.1416;
-        return [cx + r * Math.cos(lat) * Math.sin(side + Math.sin(u * 7 + n * 2) * 0.09), cy + r * Math.sin(lat)];
-      }
-      c.strokeStyle = 'rgba(96,38,4,.42)'; c.lineWidth = 1.5; c.lineCap = 'round';
+        return [cx + r * Math.cos(lat) * Math.sin(side + Math.sin(u * 6 - t * 3 + side * 9) * sway), cy + r * Math.sin(lat)];
+      };
+    }
+    // one thin glaze: the stream lands on the crown, spreads, and draws together underneath
+    c.save();
+    c.beginPath(); c.arc(cx, cy, r - 0.1, 0, 6.2832); c.clip();
+    function glaze(half, alpha) {
+      var u, q;
       c.beginPath();
-      for (var u = 0; u <= 1.001; u += 0.08) { var q = on(u); u ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }
-      c.stroke();
-      for (var b = 0; b < 2; b++) {          // beads sliding down, faster as they fall
-        var w = (t * (0.55 + n * 0.09) + b * 0.5 + n * 0.31) % 1;
-        var u2 = Math.pow(w, 1.6), q2 = on(u2);
-        bead(q2[0], q2[1], 1.25, 1.9, 0.9 * Math.min(1, w * 6));
-      }
-    });
+      for (u = 0; u <= 1.0001; u += 0.05) { q = meridian(-half, 0.05)(u); u ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]); }
+      for (u = 1; u >= -0.0001; u -= 0.05) { q = meridian(half, 0.05)(u); c.lineTo(q[0], q[1]); }
+      c.fillStyle = 'rgba(128,54,8,' + alpha + ')'; c.fill();
+    }
+    glaze(0.7, 0.17); glaze(0.46, 0.17); glaze(0.24, 0.2);    // soft edges, deeper down the middle
+    c.globalAlpha = 0.6;
+    stream(meridian(0.03, 0.07), 2.1, t, 34);
+    c.globalAlpha = 1;
     c.restore();
-    // drop swelling under the ball, behind the front of the ring
-    var swell = Math.max(0, 1 - (nextDrop - t) / 0.45);
-    bead(cx - 0.4, cy + r + swell * 1.2, 1 + swell * 0.9, 1.1 + swell * 1.6, 0.9);
-    // short thread below the ring that stretches and snaps off into drops
-    var thread = 4 + swell * 9;
-    var g = c.createLinearGradient(0, LIP, 0, LIP + thread);
-    g.addColorStop(0, 'rgba(150,66,14,.9)'); g.addColorStop(1, 'rgba(196,104,30,.55)');
-    c.strokeStyle = g; c.lineWidth = 1.5 - swell * 0.4; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(389.3, LIP); c.lineTo(389.3 + Math.sin(t * 13) * 0.25, LIP + thread); c.stroke();
-    drops.forEach(function (d) { bead(389.3, d.y, d.r, d.r * (1.15 + Math.min(0.9, d.v / 150)), 0.95); });
+    // from the dripper onto the crown
+    stream(function (u) { return [cx - 0.3, cy - r - 4 + u * 5]; }, 2.6, t, 40);
+    // gathering under the ball, then falling behind the front of the ring into the carafe
+    c.fillStyle = 'rgba(122,50,8,.92)';
+    c.beginPath(); c.ellipse(cx - 0.4, cy + r + 0.2, 2.1, 1.3 + Math.sin(t * 11) * 0.12, 0, 0, 6.2832); c.fill();
+    stream(function (u) {
+      var y = LIP + u * (SURFACE - LIP);
+      return [389.3 + Math.sin(y * 0.3 - t * 21) * 0.4 * u, y];
+    }, 2.1, t, 95);
+    // where it lands
     rings.forEach(function (q) {
-      var a = 1 - q.age / 0.9;
-      c.strokeStyle = 'rgba(255,190,110,' + a * 0.6 + ')'; c.lineWidth = 0.8;
-      c.beginPath(); c.ellipse(389.3, SURFACE, 2 + q.age * 30, 0.7 + q.age * 6, 0, 0, 6.2832); c.stroke();
+      var a = 1 - q.age / 0.8;
+      c.strokeStyle = 'rgba(255,190,110,' + a * 0.5 + ')'; c.lineWidth = 0.8;
+      c.beginPath(); c.ellipse(389.3 + q.x, SURFACE, 2 + q.age * 28, 0.7 + q.age * 5.5, 0, 0, 6.2832); c.stroke();
     });
-    spray.forEach(function (p) { bead(p.x, p.y, 0.8, 0.9, 1 - p.age / 0.35); });
+    for (var n = 0; n < 5; n++) {            // small bubbles thrown up by the stream
+      var w = (t * 2.3 + n * 0.2) % 1;
+      c.fillStyle = 'rgba(255,198,128,' + (1 - w) * 0.8 + ')';
+      c.beginPath(); c.arc(389.3 + (n - 2) * (1.2 + w * 3), SURFACE - Math.sin(w * 3.1416) * (2 + n % 3), 0.7, 0, 6.2832); c.fill();
+    }
   }
 
   /* ---------- steam at the left wand ---------- */
@@ -283,7 +273,6 @@
     var dt = Math.min(0.05, (now - last) / 1000 || 0.033), t = now / 1000;
     last = now;
     if (scene.classList.contains('bh-gone') || !picture || !maskReady) return;
-    if (nextDrop < t - 2) nextDrop = t;
     step(t, dt);
 
     gl.viewport(0, 0, art.width, art.height);
@@ -291,8 +280,8 @@
     gl.uniform1f(U.canvasH, art.height);
     gl.uniform1f(U.time, t % 3600);
     gl.uniform2f(U.crop, crop.x, crop.w);
-    gl.uniform3f(U.iceL, Math.sin(t * 1.1) * 0.7, ice[0].y + Math.sin(t * 1.7) * 0.8, ice[0].a + Math.sin(t * 0.9) * 0.025);
-    gl.uniform3f(U.iceR, Math.sin(t * 0.9 + 2) * 0.7, ice[1].y + Math.sin(t * 1.5 + 2) * 0.8, ice[1].a + Math.sin(t * 1.2 + 1) * 0.025);
+    gl.uniform3f(U.iceL, Math.sin(t * 1.1) * 0.8, ice[0].y, ice[0].a);
+    gl.uniform3f(U.iceR, Math.sin(t * 0.9 + 2) * 0.8, ice[1].y, ice[1].a);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     c.setTransform(1, 0, 0, 1, 0, 0);
