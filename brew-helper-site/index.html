@@ -468,6 +468,7 @@ main{padding:var(--s7) 0 var(--s9)}
   opacity:1;visibility:visible;transition:opacity .6s var(--ease-out),visibility .6s var(--ease-out);will-change:opacity}
 #bh-scene.bh-gone{opacity:0;visibility:hidden}      /* handed off to the flavour wheel */
 #bh-bg{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 70%}
+.bh-motion{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
 /* Content layers sit above the fixed scene. */
 .nav,main,.sg,.foot,#toast{position:relative;z-index:2}
 
@@ -4032,6 +4033,7 @@ renderHistory();
   window.addEventListener('load', handoff);
 })();
 </script>
+<script src="assets/background/scene-motion.js"></script>
 
 <!-- ============================================================================
      FLAVOUR WHEEL — the interactive experience the coffee scene hands off to.

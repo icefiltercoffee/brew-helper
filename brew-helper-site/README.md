@@ -35,6 +35,16 @@ chapters scroll over it, and it fades out after the Brew Plan chapter.
 The earlier scroll-scrubbed pour sequence is no longer shown. Its frames remain
 in `assets/frames/` and `assets/frames-mobile/`; the code is in git history.
 
+### Motion layers
+
+`assets/background/scene-motion.js` draws the still with its moving parts: drifting
+clouds, lantern flicker, swaying blossoms and grasses, the pour-over (coffee over the
+gold ball, drips, bobbing ice) and steam at the left wand (landscape only; the wand is
+outside the portrait crop). With reduced motion or no WebGL2 the plain still shows.
+After replacing the art, run `python3 build/make-motion-mask.py`, which writes
+`motion-mask.png` and the two blossom layers (`build/blossom-clean.jpg` is the same
+corner painted without the branch). Positions in the script are source-image pixels.
+
 ## Scroll chapters
 
 The four functional dashboard steps play as immersive chapters over the scene;
