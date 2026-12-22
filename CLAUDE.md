@@ -87,6 +87,7 @@ Do not treat a design plan, roadmap, wireframe, or proposal as authorisation to 
 | `Platform/packages/contracts/` | Typed seams |
 | `Platform/packages/engine/orchestrator.ts` | Decision-loop spine |
 | `brew-helper-site/build/sync-brew-data.py` | Generates dashboard data → `brew-data.js` + inline `BH:DATA` block in `index.html` |
+| `brew-helper-site/functions/api/coffeedb/similar.js` | Live CoffeeDB lookup (Pages Function, secret `COFFEEDB_KEY`). Never store a copy of the catalogue; keep the coffeeDB credits. |
 | `Platform/services/web/live.template.html` | Engine harness template (source; its generated page was retired) |
 
 ### One dashboard — do not create a second

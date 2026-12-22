@@ -372,6 +372,9 @@ main{padding:var(--s7) 0 var(--s9)}
 .comm-list .thumb img{width:100%;height:100%;object-fit:cover;display:block}
 .comm-list .it-t{font-size:14px;font-weight:500}
 .comm-list .it-s{font-size:12.5px;color:var(--ink-3)}
+.db-credit{font-size:9.5px;line-height:1.5;color:var(--ink-3)}
+.foot.db-credit{font-size:10px;padding:0 0 var(--s5)}
+.foot.db-credit a{color:inherit}
 .decision-card{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px}
 .decision-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.decision-grid .label{margin-bottom:4px}.decision-grid p{margin:0;font-size:14px;line-height:1.45}.decision-grid strong{font-weight:600}
 .decision-detail{margin:12px 0 18px;border-top:1px solid var(--border);padding-top:12px}.decision-detail summary{cursor:pointer;font-weight:600;font-size:13px}.counter-list{display:grid;gap:8px;margin-top:12px}.counter-item{font-size:13px;color:var(--ink-2);padding:8px 0;border-bottom:1px solid var(--border)}.counter-item:last-child{border-bottom:0}.counter-item b{color:var(--ink)}
@@ -577,7 +580,6 @@ main{padding:var(--s7) 0 var(--s9)}
 </style>
 <!-- BH:DATA:START -->
 <script src="brew-data.js"></script>
-<script>window.BH_DATA_COFFEE_DB_PROMISE=fetch('coffee-db.json').then(r=>r.json()).then(db=>{window.BH_DATA.coffeeDb=db;document.dispatchEvent(new Event('bh:coffee-db-loaded'));});</script>
 <!-- BH:DATA:END -->
 <!-- PLATFORM_ENGINE:START -->
 <script>
@@ -2578,6 +2580,8 @@ main{padding:var(--s7) 0 var(--s9)}
   </div><!-- /.wrap -->
 </main>
 
+<div class="foot db-credit"><a href="https://coffeedb.pro" target="_blank" rel="noopener">Powered by coffeeDB</a></div>
+
 
 <div class="toast" id="toast"><span class="ok">✓</span><span id="toastMsg">Saved to your library</span></div>
 
@@ -2757,7 +2761,6 @@ let vals=[0.60,0.62,0.55,0.50,0.42,0.80]; // clarity/floral lean
 --------------------------------------------------------------------------- */
 const _BH = window.BH_DATA || {};
 let COFFEE_DB = _BH.coffeeDb || {count:0,lots:[],source:'https://www.coffeedb.pro/coffees'};
-document.addEventListener('bh:coffee-db-loaded',()=>{COFFEE_DB=window.BH_DATA.coffeeDb||COFFEE_DB;});
 const COACH_PREF = _BH.coach || {max_sentences:1,max_actions:1,include_rationale:false};
 const PRESETS = _BH.presets || {
   sweet:[0.9,0.5,0.45,0.8,0.7,0.5], clarity:[0.6,0.62,0.55,0.5,0.42,0.8],
@@ -3309,9 +3312,9 @@ function findBeanImage(text){
 }
 const DEFAULT_BEAN_IMAGE='assets/beans/lume-house.png';
 function coffeeImageSrc(text,imageUrl=''){
-  /* CoffeeDB supplies matching metadata only. Its image objects are not a
-     deploy-time dependency, so every visible card resolves to a local asset. */
-  return findBeanImage(text)||DEFAULT_BEAN_IMAGE;
+  /* Own Lume/farm photos always win. imageUrl is only passed for coffees the
+     engine recommends; the logged coffee and saved brews stay on local photos. */
+  return findBeanImage(text)||imageUrl||DEFAULT_BEAN_IMAGE;
 }
 function coffeeThumb(text,imageUrl='',alt='Coffee'){
   const fallback=findBeanImage(text)||DEFAULT_BEAN_IMAGE;
@@ -3325,8 +3328,6 @@ function setBeanPhoto(text,imageUrl=''){
   const src=coffeeImageSrc(text,imageUrl);
   if(src){
     photo.classList.add('has-img');
-    /* The bundled visual is always available if CoffeeDB's remote image host
-       is unavailable. The first image remains the best coffee-specific match. */
     photo.style.backgroundImage=`url('${src}'), url('${fallback}')`;
     photo.innerHTML='';
   } else {
@@ -3499,32 +3500,25 @@ function coffeeDbTokens(value){
   return String(value||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').split(/\s+/).filter(x=>x.length>2&&!['coffee','lot','the','and','from','washed','natural'].includes(x));
 }
 function uniqueValues(values,limit=12){return [...new Set(values.flatMap(v=>Array.isArray(v)?v:[v]).filter(Boolean))].slice(0,limit);}
-function findCoffeeDbLot(text){
-  const query=coffeeDbTokens(text); if(!query.length) return null;
-  return COFFEE_DB.lots.map(lot=>{
-    const name=coffeeDbTokens(lot.name), overlap=query.filter(token=>name.includes(token)).length;
-    const exact=query.some(token=>String(lot.name||'').toLowerCase().includes(token))?1:0;
-    return {lot,score:exact+overlap/Math.max(name.length,1)};
-  }).filter(x=>x.score>=1).sort((a,b)=>b.score-a.score)[0]?.lot||null;
+/* Up to three search terms: tasting notes first, then distinctive words from the
+   coffee's name. The rest of what the brewer typed never leaves the page. */
+function coffeeDbTerms(text){
+  const generic=['colombia','ethiopia','kenya','brazil','guatemala','costa','rica','panama','rwanda','indonesia','honey','anaerobic','roast','light','medium','dark','morning','today','cup','brew','beans'];
+  const title=text.split('\n')[0].split(/[—:,.]/)[0];
+  const notes=parseFlavours(text).map(f=>f.c.toLowerCase());
+  return [...new Set([...notes,...coffeeDbTokens(title).filter(t=>!generic.includes(t)&&!/^\d+$/.test(t)&&!notes.join(' ').includes(t))])].slice(0,3);
 }
-function findCoffeeDbImage(text,metadata={}){
-  const raw=String(text||''), fromMatch=raw.match(/^(.+?)\s+from\s+([^.,\n]+)/i);
-  const roaster=coffeeDbTokens(metadata.roaster||fromMatch?.[2]||'');
-  const country=coffeeDbTokens(metadata.origin||inferOrigin(raw));
-  const farm=coffeeDbTokens(metadata.farm||fromMatch?.[1]||'');
-  let candidates=COFFEE_DB.lots.filter(lot=>lot.imageUrl);
-  if(roaster.length){
-    candidates=candidates.filter(lot=>roaster.every(token=>coffeeDbTokens(lot.roaster).includes(token)));
-    if(!candidates.length) return '';
-  }
-  const byCountry=candidates.filter(lot=>country.length&&country.every(token=>coffeeDbTokens(lot.origin).includes(token)));
-  if(byCountry.length) candidates=byCountry;
-  const byFarm=candidates.filter(lot=>farm.length&&farm.some(token=>[lot.name,lot.farm,lot.region,lot.subregion].flatMap(coffeeDbTokens).includes(token)));
-  if(byFarm.length) candidates=byFarm;
-  return candidates[0]?.imageUrl||'';
+async function loadCoffeeDbLots(terms){
+  COFFEE_DB={...COFFEE_DB,lots:[],status:'none'};
+  if(!terms.length) return;
+  try{
+    const res=await fetch('/api/coffeedb/similar?terms='+encodeURIComponent(terms.join(',')),{signal:AbortSignal.timeout(5000)});
+    if(!res.ok) throw new Error(res.status);
+    COFFEE_DB={...await res.json(),status:'loaded'};
+  }catch(error){ COFFEE_DB.status='unavailable'; }
 }
-function buildCoffeeDbProfile(text){
-  const query=coffeeDbTokens(text); if(!query.length||!COFFEE_DB.lots.length) return null;
+function buildCoffeeDbProfile(text,terms){
+  const query=coffeeDbTokens(terms.join(' ')); if(!query.length||!COFFEE_DB.lots.length) return null;
   const selectedOrigin=(document.querySelector('[data-f="origin"]')||{}).value||'';
   const excludedCountry=(selectedOrigin&&selectedOrigin!=='Other'?selectedOrigin:inferOrigin(text)).toLowerCase();
   const ranked=COFFEE_DB.lots.map(lot=>{
@@ -3535,23 +3529,24 @@ function buildCoffeeDbProfile(text){
     const exact=query.some(token=>String(lot.name||'').toLowerCase().includes(token))?0.4:0;
     return {lot,score:(noteOverlap*1.5+contextOverlap*.35)/Math.max(query.length,1)+exact};
   }).filter(x=>x.score>=.3&&(!excludedCountry||String(x.lot.origin||'').toLowerCase()!==excludedCountry)).sort((a,b)=>
+    b.score-a.score||
     Number(Boolean(b.lot.imageUrl))-Number(Boolean(a.lot.imageUrl))||
     String(a.lot.origin||'').localeCompare(String(b.lot.origin||''))||
-    String((a.lot.farm||[])[0]||'').localeCompare(String((b.lot.farm||[])[0]||''))||
-    b.score-a.score
+    String((a.lot.farm||[])[0]||'').localeCompare(String((b.lot.farm||[])[0]||''))
   ).slice(0,8).map(x=>x.lot);
   if(!ranked.length) return null;
   return {matchedLots:ranked.length,matches:ranked,notes:uniqueValues(ranked.map(x=>x.tastingNotes)),processes:uniqueValues(ranked.map(x=>x.process)),origins:uniqueValues(ranked.map(x=>x.origin)),farms:uniqueValues(ranked.map(x=>x.farm)),producers:uniqueValues(ranked.map(x=>x.producer)),roasters:uniqueValues(ranked.map(x=>x.roaster)),source:COFFEE_DB.source,retrievedAt:COFFEE_DB.retrievedAt};
 }
 function renderSimilarCoffeeMatches(profile){
   const list=$('#similarCoffeeList'); if(!list) return;
+  if(COFFEE_DB.status==='unavailable'){list.innerHTML='<div class="micro" style="color:var(--ink-3)">CoffeeDB is unavailable right now. Your plan is unaffected.</div>';return;}
   if(!profile?.matches?.length){list.innerHTML='<div class="micro" style="color:var(--ink-3)">No close flavour-profile matches found in CoffeeDB yet.</div>';return;}
   list.innerHTML=profile.matches.slice(0,3).map(lot=>{
     const notes=uniqueValues(lot.tastingNotes,4).join(' · ')||lot.flavorCategory||'Profile details available on CoffeeDB';
-    const place=[lot.origin,lot.region].filter(Boolean).join(' · ')||'Origin not listed';
+    const place=[lot.roaster,lot.origin,lot.region].filter(Boolean).join(' · ')||'Origin not listed';
     const image=lot.imageUrl||'';
     const imageContext=[lot.name,lot.origin,lot.region,...(lot.farm||[]),...(lot.producer||[])].filter(Boolean).join(' ');
-    return `<a class="item" href="${htmlEsc(lot.sourceUrl)}" target="_blank" rel="noopener noreferrer">${coffeeThumb(imageContext,image,lot.name)}<div><div class="it-t">${htmlEsc(lot.name)}</div><div class="it-s">${htmlEsc(place)} · ${htmlEsc(notes)}</div></div></a>`;
+    return `<a class="item" href="${htmlEsc(lot.sourceUrl)}" target="_blank" rel="noopener noreferrer">${coffeeThumb(imageContext,image,lot.name)}<div><div class="it-t">${htmlEsc(lot.name)}</div><div class="it-s">${htmlEsc(place)} · ${htmlEsc(notes)}</div><div class="db-credit">Data by coffeeDB</div></div></a>`;
   }).join('');
 }
 function buildRead(roast,process,age,fams){
@@ -3725,9 +3720,9 @@ $$('#recipeTypeToggle .chip').forEach(b=>b.addEventListener('click',async()=>{
 $('#brewBtn').addEventListener('click',async()=>{
   const get=k=>{const el=document.querySelector('[data-f="'+k+'"]');return el&&el.value?el.value:'';};
   const text=$('#brewText').value.trim();
-  if(window.BH_DATA_COFFEE_DB_PROMISE) await window.BH_DATA_COFFEE_DB_PROMISE.catch(()=>null);
-  const databaseProfile=buildCoffeeDbProfile(text);
-  const coffeeDbLot=findCoffeeDbLot(text);
+  const coffeeDbSearch=coffeeDbTerms(text);
+  await loadCoffeeDbLots(coffeeDbSearch);
+  const databaseProfile=buildCoffeeDbProfile(text,coffeeDbSearch);
   renderSimilarCoffeeMatches(databaseProfile);
   const coffeeSection=document.getElementById('coffee');
   if(coffeeSection) requestAnimationFrame(()=>coffeeSection.scrollIntoView({behavior:'smooth'}));
@@ -3744,8 +3739,8 @@ $('#brewBtn').addEventListener('click',async()=>{
   autofillField('origin',origin);autofillField('process',process);autofillField('roast',roast);autofillField('age',age);autofillField('altitude',alt);
   const title = text ? text.split('\n')[0].split(/[—:]/)[0].trim() : (origin||'');
   if(title) $('#coffeeTitle').textContent=title;
-  const coffeeDbImage=coffeeImageSrc([title,origin,text].filter(Boolean).join(' '),findCoffeeDbImage(text,{origin})||coffeeDbLot?.imageUrl||'');
-  setBeanPhoto([title,origin,text].filter(Boolean).join(' '),coffeeDbImage);
+  const beanImage=coffeeImageSrc([title,origin,text].filter(Boolean).join(' '));
+  setBeanPhoto([title,origin,text].filter(Boolean).join(' '));
   const bits=[process,roast&&roast+' roast',origin].filter(Boolean);
   $('#coffeeSub').textContent=bits.length?bits.join(' · ')+' — logged and ready.':'Logged and ready.';
   const setTxt=(id,v)=>{const el=$('#'+id);if(el&&v)el.textContent=v;};
@@ -3771,7 +3766,7 @@ $('#brewBtn').addEventListener('click',async()=>{
   PROTO_CTX={process,ageStr:age,roast,fams};
   refreshProtocol();
   PLATFORM_REC=null;
-  SESSION={coffee:title||'Untitled coffee',process,roast,age,flavours:flav.map(f=>f.c),brewer,grinder,recipeType:SESSION.recipeType,databaseProfile,origin,imageUrl:coffeeDbImage,assumptions};
+  SESSION={coffee:title||'Untitled coffee',process,roast,age,flavours:flav.map(f=>f.c),brewer,grinder,recipeType:SESSION.recipeType,databaseProfile,origin,imageUrl:beanImage,assumptions};
   toast('Logged — building your recommendation');
   updateRecipes();
   renderRecipe();
@@ -3856,10 +3851,11 @@ function historyMeta(record){
   const processMatch=raw.match(/\b(double\s+anaerobic|anaerobic\s+natural|anaerobic\s+honey|carbonic\s+maceration|washed|natural|honey)\b/i);
   const process=record.processLabel||known.processLabel||processMatch?.[1]||record.process||'';
   const parts=[titleCaseBrand(roaster),record.origin||known.origin||SESSION.origin||'',farm,process].filter(Boolean);
-  return {title:parts.join(' | ')||raw||'Coffee',imageUrl:record.imageUrl||findCoffeeDbImage(raw,{roaster,farm,origin:record.origin||known.origin||SESSION.origin})||SESSION.imageUrl||''};
+  return {title:parts.join(' | ')||raw||'Coffee',imageUrl:record.imageUrl||SESSION.imageUrl||''};
 }
 function historyThumb(text,imageUrl){
-  return coffeeThumb(text,imageUrl,'Saved coffee');
+  // Older saves may hold a CoffeeDB link; only bundled photos show here.
+  return coffeeThumb(text,String(imageUrl||'').startsWith('assets/')?imageUrl:'','Saved coffee');
 }
 function logBrew(){
   const rec=LIB.find(r=>r.id===bestId)||{};
