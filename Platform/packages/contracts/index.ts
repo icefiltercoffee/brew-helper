@@ -51,7 +51,26 @@ export interface Observation {
     currentRecipe?: Partial<Record<'dose' | 'water' | 'ratio' | 'temp' | 'grind' | 'bloom' | 'pour' | 'agitation' | 'total time', string>>;
     currentCup?: Partial<RadarPriorities> & { defects?: string[]; notes?: string[]; confidence?: EvidenceLevel };
     previousBrews?: { recipe: Record<string, string>; observed: Partial<RadarPriorities>; defects?: string[] }[];
+    learned?: LearnedAdjustment;  // one scoped lesson from a saved brew
+    cafe?: CafeCup;               // a café cup the brewer asked to adapt
   };
+}
+
+/** What a café recipe can lend another setup. `pours` are running totals, 0..1 of the water. */
+export interface CafeCup { dose?: number; water?: number; temp?: number; brewer?: string; pours?: number[]; }
+
+/** Offset from the engine's own plan. Negative grindSteps = finer; negative ratio = less water. */
+export interface PlanOffset { grindSteps: number; ratio: number; }
+export interface LearnedAdjustment extends PlanOffset {
+  scope: 'same-coffee' | 'similar-coffee';
+  source: string; ts: number; cause: string;
+  instruction: string; lever?: Lever; cafe?: CafeCup;
+}
+export interface SavedBrew {
+  ts: number; beanId?: string; coffee: string; process?: string; roast?: string; origin?: string;
+  brewer?: string; grinder?: string; format?: 'hot' | 'iced'; flavours?: string[];
+  offset?: PlanOffset; cafe?: CafeCup;
+  diagnosis?: { cause: string; lever?: Lever; move?: string };
 }
 
 // ---------- knowledge items ----------
@@ -138,6 +157,8 @@ export interface Recipe {
   predictedCup: RadarPriorities;
   scienceFlags: ScienceFlag[];
   optimisation?: OptimisationRecord;
+  /** Grind steps on top of the grind label, from bag age and saved brews (negative = finer). */
+  grindSteps?: number;
   /** Internal Stage 1 trace for learning and regression checks; never rendered by the dashboard. */
   feasibility?: FeasibilityResult;
 }

@@ -3,6 +3,7 @@
  * Derives parameters FROM the strategy. Every param carries a `because` that traces back.
  * Reads roast level (obs) to set temperature sensibly. Uses the strategy's methodHint if present.
  */
+import { bagAge } from '../learning/carryover';
 import type { RecipeGen, Strategy, EquipmentModel, Observation, Recipe, RecipeParam, RecipeStep, RadarPriorities, EvidenceLevel, Lever, SensoryGapItem, FeasibilityResult } from '../contracts';
 
 const GRIND_ORDER = ['extra fine', 'fine', 'medium-fine', 'medium', 'medium-coarse', 'coarse'];
@@ -180,10 +181,30 @@ export function createRecipeGenerator(): RecipeGen {
       if (!obs?.setup.grinder || !waterKnown || conflicting || materialChanges.length > 1 || estimated.evidenceSource === 'general heuristics') decisionConfidence = 'Limited';
       if (hasCurrentCup && grinderCalibrated && drawdownKnown && waterKnown && materialChanges.length <= 1 && !conflicting) decisionConfidence = 'High';
 
+      // Context the brewer supplied, in order: café cup → bag age → lesson from a saved brew.
+      // Runs before the science gate, which still has the final say on temperature.
+      const { cafe, learned } = obs?.brewContext ?? {};
+      const setParam = (name: string, value: string, because: string) => {
+        const p = params.find((x) => x.name === name);
+        if (p) Object.assign(p, { value, because });
+      };
+      const read = (name: string, re: RegExp) => Number(params.find((p) => p.name === name)?.value.match(re)?.[1]);
+      if (cafe?.dose) setParam('dose', `${cafe.dose} g`, 'dose of the café cup being adapted');
+      if (cafe?.dose && cafe.water) setParam('ratio', `1:${+(cafe.water / cafe.dose).toFixed(1)}`, 'strength of the café cup being adapted');
+      if (cafe?.temp) setParam('temp', `${cafe.temp}°C`, 'water temperature of the café cup being adapted');
+      const age = obs?.coffee.roastAgeDays === undefined ? undefined : bagAge(obs.coffee.roastAgeDays, roast);
+      if (age?.tempC) {
+        const now = read('temp', /(\d+(?:\.\d+)?)/);
+        const ceiling = Math.max(now, 96);
+        setParam('temp', `${Math.min(ceiling, now + age.tempC)}°C`, 'older coffee gives up flavour more slowly');
+      }
+      if (learned?.ratio) setParam('ratio', `1:${+(read('ratio', /:(\d+(?:\.\d+)?)/) + learned.ratio).toFixed(1)}`, `learned from ${learned.source}`);
+      const contextGrindSteps = (age?.grindSteps ?? 0) + (learned?.grindSteps ?? 0);
+
       const dose = Number(params.find((p) => p.name === 'dose')?.value.match(/[\d.]+/)?.[0] ?? 15);
       const ratio = Number(params.find((p) => p.name === 'ratio')?.value.match(/:(\d+(?:\.\d+)?)/)?.[1] ?? 16.5);
-      const water = roundPour(dose * ratio);
-      return { strategyRef: s.id, params, steps: executableSteps(obs?.setup.brewer, dose, water, s), predictedCup, scienceFlags: [], feasibility, optimisation: {
+      const water = roundPour(cafe?.dose && cafe.water && !learned?.ratio ? cafe.water : dose * ratio);
+      return { strategyRef: s.id, params, steps: executableSteps(obs?.setup.brewer, dose, water, s), predictedCup, scienceFlags: [], grindSteps: contextGrindSteps, feasibility, optimisation: {
         baselineRecipe: baselineParams.map((p) => ({ ...p })), estimatedCurrentProfile: estimated, sensoryGap,
         primaryObjective: objective, materialChanges, tradeoffs: s.tradeoffs,
         confidence: decisionConfidence,
