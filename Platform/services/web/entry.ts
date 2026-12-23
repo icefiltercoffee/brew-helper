@@ -10,7 +10,7 @@ import { createDiagnosisEngine } from '../../packages/diagnosis/diagnosis-engine
 import { createLearningEngine } from '../../packages/learning/learning-engine';
 import { coupleRadarValues } from '../../packages/strategy/radar-interpreter';
 import { createFeasibilityEngine } from '../../packages/feasibility/feasibility-engine';
-import { bagAge, findCarryover } from '../../packages/learning/carryover';
+import { bagAge, finalGrind, findCarryover } from '../../packages/learning/carryover';
 import { cafeNotes, parseCafeRecipe } from '../../packages/recipe/cafe-adapter';
 import { rescue } from '../../packages/diagnosis/rescue';
 import type { Observation, Principle, RadarPriorities, EquipmentModel, BrewOutcome, Diagnosis } from '../../packages/contracts';
@@ -40,7 +40,7 @@ function buildObservation(input: BrowserRecommendationInput): Observation {
 }
 
 (globalThis as any).BrewEngine = {
-  coupleRadarValues, bagAge, findCarryover, parseCafeRecipe, cafeNotes, rescue,
+  coupleRadarValues, bagAge, finalGrind, findCarryover, parseCafeRecipe, cafeNotes, rescue,
   assessFeasibility(input: BrowserRecommendationInput) {
     return feasibilityEngine.analyse(buildObservation(input));
   },

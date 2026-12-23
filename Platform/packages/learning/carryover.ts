@@ -42,7 +42,7 @@ export function findCarryover(session: CarrySession, brews: SavedBrew[]): Learne
       instruction: change.instruction, lever: change.lever,
       grindSteps: clamp((last.offset?.grindSteps ?? 0) + change.grindSteps, 3),
       ratio: clamp((last.offset?.ratio ?? 0) + change.ratio, 1.5),
-      cafe: last.cafe,
+      cafe: last.cafe, lastGrindSteps: last.grindSteps,
     };
   }
 
@@ -71,7 +71,32 @@ export function bagAge(days: number, roast = ''): { stage: string; tempC: number
   if (days <= 21) return { stage: 'Peak', tempC: 0, grindSteps: 0, note: '' };
   // Dark roasts turn bitter with extra heat, so they only get the finer grind.
   const dark = /dark/i.test(roast);
-  const how = (c: number) => (dark ? 'this plan runs 1 step finer' : `this plan runs ${c}°C hotter and 1 step finer`);
-  if (days <= 30) return { stage: 'Fading', tempC: dark ? 0 : 1, grindSteps: -1, note: `Aromatics are starting to fade, so ${how(1)}.` };
-  return { stage: 'Past peak', tempC: dark ? 0 : 2, grindSteps: -1, note: `Past its peak, so ${how(2)}. Expect a quieter cup.` };
+  const heat = (c: number) => (dark ? '' : ` The water runs ${c}°C hotter to compensate.`);
+  if (days <= 30) return { stage: 'Fading', tempC: dark ? 0 : 1, grindSteps: -1, note: `Aromatics are starting to fade.${heat(1)}` };
+  return { stage: 'Past peak', tempC: dark ? 0 : 2, grindSteps: -1, note: `Past its peak, so expect a quieter cup.${heat(2)}` };
+}
+
+const steps = (n: number) => `${Math.abs(n)} step${Math.abs(n) === 1 ? '' : 's'} ${n < 0 ? 'finer' : 'coarser'}`;
+
+/**
+ * The one grind instruction a plan may show. Saved brews and bag age can both move the
+ * grind, so they are added up here and never shown as separate, competing moves.
+ * `text` is empty when nothing moved. `change` is measured from last time, or from the target.
+ */
+export function finalGrind(ageSteps: number, learned?: LearnedAdjustment | null): { total: number; change: number; text: string; why: string } {
+  const total = ageSteps + (learned?.grindSteps ?? 0);
+  if (learned?.scope !== 'same-coffee') {
+    const why = [learned?.grindSteps ? `${steps(learned.grindSteps)} from ${learned.source}` : '', ageSteps ? `${steps(ageSteps)} for the older bag` : ''].filter(Boolean);
+    if (!total) return { total, change: 0, text: '', why: '' };
+    return { total, change: total, text: `Grind ${steps(total)} than the target.`, why: why.length > 1 ? `Adds up ${why.join(' and ')}.` : `That is ${why[0]}.` };
+  }
+  const asked = learned.lever === 'grind' ? (/finer/i.test(learned.instruction) ? -1 : 1) : 0;
+  // Older records did not store the total; assume the bag was in the same stage then.
+  const change = total - (learned.lastGrindSteps ?? learned.grindSteps - asked + ageSteps);
+  const aged = change - asked;
+  if (!change && !asked) return { total, change, text: '', why: '' };
+  const text = change ? `Grind ${steps(change)} than last time.` : 'Keep the same grind as last time.';
+  const why = asked && aged ? `Your last cup asked for ${steps(asked)} and the bag\u2019s age for ${steps(aged)}${change ? ". This is both added up" : ". They cancel out"}.`
+    : asked ? `Your last cup pointed to ${learned.cause}.` : 'The bag is older than last time.';
+  return { total, change, text, why };
 }

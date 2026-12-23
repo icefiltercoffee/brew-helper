@@ -1,4 +1,4 @@
-import { findCarryover, bagAge } from '../packages/learning/carryover.ts';
+import { findCarryover, bagAge, finalGrind } from '../packages/learning/carryover.ts';
 import { parseCafeRecipe, cafeNotes } from '../packages/recipe/cafe-adapter.ts';
 import { rescue } from '../packages/diagnosis/rescue.ts';
 import { recommend } from '../packages/engine/orchestrator.ts';
@@ -24,6 +24,16 @@ check('a different process or roast does not transfer', findCarryover(now, [brew
 check('missing process or roast never counts as a match', findCarryover({ ...now, process: '' }, [brew({ ...other, process: '' })]) === null);
 check('a similar coffee that missed does not transfer', findCarryover(now, [brew({ ...other, diagnosis: under })]) === null);
 check('repeated moves stay bounded', findCarryover(now, [brew({ offset: { grindSteps: -3, ratio: 0 } })]).grindSteps === -3);
+
+// ---- one final grind instruction ----
+const lesson = (o) => findCarryover(now, [brew(o)]);
+const coarser = { cause: 'over-extraction', lever: 'grind', move: 'grind 1 step coarser' };
+check('same bag stage: the cup decides', finalGrind(-1, lesson({ diagnosis: coarser, grindSteps: -1 })).text === 'Grind 1 step coarser than last time.');
+check('cup and a newly fading bag cancel out loud', (() => { const g = finalGrind(-1, lesson({ diagnosis: coarser, grindSteps: 0 })); return g.text === 'Keep the same grind as last time.' && /cancel out/.test(g.why); })());
+check('cup and a newly fading bag add up', finalGrind(-1, lesson({ grindSteps: 0 })).text === 'Grind 2 steps finer than last time.');
+check('older saves without a total still work', finalGrind(-1, lesson({})).change === -1);
+check('on target and unchanged says nothing', finalGrind(0, lesson({ diagnosis: ok, grindSteps: 0 })).text === '');
+check('bag age alone is measured from the target', finalGrind(-1, null).text === 'Grind 1 step finer than the target.');
 
 // ---- café parser ----
 const totals = parseCafeRecipe('V60, 15g coffee, 250g water, 92°C. Bloom 50g, pour to 150g at 0:45, to 250g at 1:30. Comandante 24 clicks');
@@ -54,6 +64,8 @@ check('the science gate still caps a scalding café recipe', parseFloat(p(await 
 const learned = await run({}, { learned: findCarryover(now, [brew({})]) });
 check('the lesson leads the decision', learned.decision.next.decision === 'Grind 1 step finer than last time.' && learned.recipe.grindSteps === -1);
 check('bag stages follow the rest curve', [3, 14, 25, 40].map((d) => bagAge(d).stage).join() === 'Still resting,Peak,Fading,Past peak');
+
+check('coach dial and plan agree on an old bag', /then 1 step finer/.test((await run({ roastAgeDays: 25, altitude: '1,700–2,000 masl' })).decision.next.decision));
 
 console.log(`\n${pass}/${total} brew companion checks passed.`);
 if (pass !== total) process.exit(1);

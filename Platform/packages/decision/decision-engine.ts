@@ -1,5 +1,5 @@
 /** Brew Helper 2.0 — selects one context-specific brewing decision, never a recipe match. */
-import { bagAge } from '../learning/carryover';
+import { bagAge, finalGrind } from '../learning/carryover';
 import type { DecisionRecommendation, EvidenceBundle, EvidenceLevel, Observation, Strategy } from '../contracts';
 
 type Candidate = DecisionRecommendation['next'] & { score: number };
@@ -23,25 +23,30 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
   const process = (observation.coffee.process ?? '').toLowerCase();
   const roast = (observation.coffee.roastLevel ?? '').toLowerCase();
   const grinder = observation.setup.grinder ?? '';
-  const target = grinderTarget(grinder, roast, process);
+  const days = observation.coffee.roastAgeDays;
+  const aged = days === undefined ? undefined : bagAge(days, roast);
+  const learned = observation.brewContext?.learned;
+  const grind = finalGrind(aged?.grindSteps ?? 0, learned);
+  // Any dial setting quoted here must agree with the plan's final grind.
+  const target = grinderTarget(grinder, roast, process)
+    + (grind.total ? `, then ${Math.abs(grind.total)} step${Math.abs(grind.total) === 1 ? '' : 's'} ${grind.total < 0 ? 'finer' : 'coarser'}` : '');
   const altitude = Number(String(observation.coffee.altitude ?? '').match(/\d[\d,]*/)?.[0]?.replace(',', '') ?? 0);
   const ids = evidenceIds(strategy);
   const confidence: EvidenceLevel = evidence.state === 'Highly Supported' ? 'High' : evidence.state === 'Well Supported' ? 'Moderate' : 'Limited';
   const candidates: Candidate[] = [];
   const add = (c: Omit<Candidate, 'evidenceIds'>) => candidates.push({ ...c, evidenceIds: ids });
 
-  const hotter = observation.coffee.roastAgeDays === undefined ? 0 : bagAge(observation.coffee.roastAgeDays, roast).tempC;
+  const hotter = aged?.tempC ?? 0;
   if (observation.brewContext?.cafe) add({
     score: 15, lever: 'ratio', decision: 'Brew the adapted café recipe once, then taste.',
     why: 'Start from the cup you loved and change one thing only if it misses.',
     expected: impacts('Close to the café cup'), tradeoffs: ['Your water and grinder differ from theirs.'],
   });
-  const learned = observation.brewContext?.learned;
   if (learned?.scope === 'same-coffee') add({
-    score: 20, lever: learned.lever ?? 'pour', decision: learned.instruction,
+    score: 20, lever: learned.lever ?? 'pour', decision: (learned.lever === 'grind' && grind.text) || learned.instruction,
     why: learned.cause === 'on target' ? 'Your last cup of this coffee matched the plan, so there is nothing to fix.'
       : `Your last cup of this coffee pointed to ${learned.cause}. Change only this, then taste again.`,
-    expected: learned.lever === 'grind' ? (/finer/.test(learned.instruction) ? impacts('↑ Sweetness', '↓ Sourness') : impacts('↑ Clarity', '↓ Bitterness'))
+    expected: learned.lever === 'grind' ? (grind.change < 0 ? impacts('↑ Sweetness', '↓ Sourness') : !grind.change ? impacts('Same cup again') : impacts('↑ Clarity', '↓ Bitterness'))
       : learned.lever === 'ratio' ? impacts('↑ Body', '↑ Strength')
         : learned.lever === 'agitation' ? impacts('↑ Clarity', '↓ Dryness')
           : learned.lever === 'water' ? impacts('↑ Liveliness') : impacts('Same cup again'),

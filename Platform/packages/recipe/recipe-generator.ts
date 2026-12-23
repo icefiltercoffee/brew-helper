@@ -3,7 +3,7 @@
  * Derives parameters FROM the strategy. Every param carries a `because` that traces back.
  * Reads roast level (obs) to set temperature sensibly. Uses the strategy's methodHint if present.
  */
-import { bagAge } from '../learning/carryover';
+import { bagAge, finalGrind } from '../learning/carryover';
 import type { RecipeGen, Strategy, EquipmentModel, Observation, Recipe, RecipeParam, RecipeStep, RadarPriorities, EvidenceLevel, Lever, SensoryGapItem, FeasibilityResult } from '../contracts';
 
 const GRIND_ORDER = ['extra fine', 'fine', 'medium-fine', 'medium', 'medium-coarse', 'coarse'];
@@ -199,7 +199,7 @@ export function createRecipeGenerator(): RecipeGen {
         setParam('temp', `${Math.min(ceiling, now + age.tempC)}°C`, 'older coffee gives up flavour more slowly');
       }
       if (learned?.ratio) setParam('ratio', `1:${+(read('ratio', /:(\d+(?:\.\d+)?)/) + learned.ratio).toFixed(1)}`, `learned from ${learned.source}`);
-      const contextGrindSteps = (age?.grindSteps ?? 0) + (learned?.grindSteps ?? 0);
+      const contextGrindSteps = finalGrind(age?.grindSteps ?? 0, learned).total;
 
       const dose = Number(params.find((p) => p.name === 'dose')?.value.match(/[\d.]+/)?.[0] ?? 15);
       const ratio = Number(params.find((p) => p.name === 'ratio')?.value.match(/:(\d+(?:\.\d+)?)/)?.[1] ?? 16.5);

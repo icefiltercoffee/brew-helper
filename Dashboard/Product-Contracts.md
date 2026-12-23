@@ -37,6 +37,7 @@
 - Community and Library surface durable history only after it is actually persisted.
 - **Same coffee:** a debriefed cup on the same confirmed brewer, grinder and hot/iced format sets the next plan's starting point, with one change to try.
 - **Similar coffee (approved by Joseph, 2026-12):** a lesson may transfer only when process, roast level, brewer and grinder all match and that cup was on target. It adjusts the new plan, never copies the old recipe, and names the brew it came from. The brewer can always start fresh.
+- **One grind instruction:** when a past cup and bag age both move the grind, the plan shows only the combined move. In diagnosis, the words a brewer writes outrank the sliders.
 - **Bag age:** a saved roast date keeps roast age current. After day 21 the plan runs slightly hotter (not for dark roasts) and one grind step finer. The size of that nudge is a judgement drawn from the model's "a touch hotter, a touch finer".
 - **Café cup:** strength, water temperature and pour rhythm may carry over. Grinder settings and timing never do, and the science gate still applies.
 - **Brew rescue:** one move, using only the brewer in hand and the water left to pour.

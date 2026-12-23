@@ -24,7 +24,7 @@ Anchors (per Visual Principles): **Bean Card**, **Extraction Radar**, **Recipe C
 - **Anatomy:** large description text field · reminder line (tasting notes are the user's own) · attribute field grid — Country of origin, Roast level, Grinder, Grind size, Roast age, Altitude, Process, Roaster · **Brew** action.
 - **States:** empty · in-progress · submitted (Brew → builds & reveals the Bean Card).
 - **Used in:** New Brew section; "log a brew" from history/Library.
-- **Also holds:** My Beans shelf (saved bags with a rest track; tap to fill, two taps to remove) · Save to my beans (roast date) · Recreate a café cup (accordion with a live readout).
+- **Also holds:** My Beans shelf (Add a bag form at the top; saved bags with a rest track; tap to fill, two taps to remove) · Save to my beans (roast date) · Recreate a café cup (accordion with a live readout).
 - **Composed of:** `Field/Select` primitive ×8 + `Button`. **Folder:** `/Cards` (form pattern) · fields in `/Cards` primitives.
 
 ### 1. Bean Card  ★ anchor
@@ -51,7 +51,7 @@ Anchors (per Visual Principles): **Bean Card**, **Extraction Radar**, **Recipe C
 ### 4. Recipe Card  ★ anchor
 - **Responsibility:** Present the one committed, equipment-compatible brewing plan as an actionable unit.
 - **Anatomy:** judgement · strategy line · assumed gear · key params (ratio, grind, temp) · expected cup · expandable steps (each supports a WHY) · trade-off / adjustment · save or start-brew action.
-- **Plan context rows:** Last cup or Similar coffee (with Start fresh) · Café cup · Bag age. Shown only when they changed the plan.
+- **Plan context rows:** Grind (the only grind instruction, combining last cup and bag age) · Last cup or Similar coffee (with Start fresh) · Café cup · Bag age. Shown only when they changed the plan.
 - **Brew rescue (inside the timer):** Too fast / Too slow chips → one move, one reason, one change for next time.
 - **States:** loading · recommended · expanded (steps visible) · safety-noted · saved (history).
 - **Used in:** Recipe section, Community "successful recipes", Learning/history.

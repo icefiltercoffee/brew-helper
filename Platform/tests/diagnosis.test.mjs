@@ -25,6 +25,14 @@ const d3 = dia.diagnose(expected, { recipeRef: 's1', observed: expected, notes: 
 check(`stalled mixed cup → uneven extraction (got "${d3.cause}")`, d3.cause === 'uneven extraction / fines-heavy drawdown');
 check('stalled mixed cup → one coarser correction only', d3.adjustments.length === 1 && d3.adjustments[0].lever === 'grind' && /coarser/.test(d3.adjustments[0].move));
 
+// 2c. The brewer's words outrank the sliders.
+const lowClarity = { ...expected, clarity: .4 };
+const say = (note, observed = lowClarity) => dia.diagnose(expected, { recipeRef: 's1', observed, notes: [note] }, strat);
+check('sour and hollow beats a low clarity slider', /finer/.test(say('sour and hollow').adjustments[0].move));
+check('sliders still decide when the words name no fault', say('nice cup').cause.startsWith('unclear'));
+check('"not bitter" is not a complaint', say('sweet, not bitter', expected).cause === 'on target' && say('not too sour', expected).cause === 'on target');
+check('a negated fault does not hide a real one', say('not bitter but sour', expected).cause === 'under-extraction');
+
 // 3. learning routes under-extraction to equipment (grindBias finer)
 const u = learn.apply(d1, { recipeRef: '', observed: {}, notes: [] });
 check(`under-extraction learns equipment grindBias=finer (got ${u.scope}/${u.data?.grindBias})`, u.scope === 'equipment' && u.data?.grindBias === 'finer');

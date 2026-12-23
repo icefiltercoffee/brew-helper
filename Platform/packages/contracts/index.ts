@@ -65,11 +65,14 @@ export interface LearnedAdjustment extends PlanOffset {
   scope: 'same-coffee' | 'similar-coffee';
   source: string; ts: number; cause: string;
   instruction: string; lever?: Lever; cafe?: CafeCup;
+  /** Total grind shift that cup was brewed with, bag age included. */
+  lastGrindSteps?: number;
 }
 export interface SavedBrew {
   ts: number; beanId?: string; coffee: string; process?: string; roast?: string; origin?: string;
   brewer?: string; grinder?: string; format?: 'hot' | 'iced'; flavours?: string[];
   offset?: PlanOffset; cafe?: CafeCup;
+  grindSteps?: number;
   diagnosis?: { cause: string; lever?: Lever; move?: string };
 }
 
