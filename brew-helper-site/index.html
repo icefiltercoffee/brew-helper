@@ -322,6 +322,17 @@ main{padding:var(--s7) 0 var(--s9)}
 .timer .now{color:var(--ink-2);font-size:14.5px;margin:8px 0 15px;min-height:20px}
 .timer .now b{color:var(--accent-strong)}
 .timer .ctrl{display:flex;gap:10px;flex-wrap:wrap}
+.timer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.timer-top .label{display:block;margin-bottom:5px}
+.timer-top .next{text-align:right}
+.timer-top .next .count{font-size:44px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.timer .target{font-size:clamp(28px,8vw,40px);font-weight:700;line-height:1.1;letter-spacing:-.01em;margin-top:18px;font-variant-numeric:tabular-nums}
+.timer .target small{display:block;font-size:15px;font-weight:500;letter-spacing:0;color:var(--ink-2);margin-top:6px;line-height:1.4}
+.timer.soon{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.timer [hidden]{display:none}
+.slider.unrated .fillbar{opacity:0}
+.slider.unrated .knob{border-style:dashed;border-color:var(--ink-3)}
+.slider.unrated .cap .num{color:var(--ink-3);font-weight:500;text-transform:none}
 /* — Brew rescue — */
 .rescue{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .rescue .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -1400,7 +1411,11 @@ main{padding:var(--s7) 0 var(--s9)}
       const finer = /finer/i.test(move);
       return { grindSteps: finer ? -1 : 1, ratio: 0, lever, instruction: `Grind 1 step ${finer ? "finer" : "coarser"} than last time.` };
     }
-    if (lever === "ratio") return { grindSteps: 0, ratio: -0.5, lever, instruction: "Use slightly less water than last time." };
+    if (lever === "ratio") {
+      const more = /more water/i.test(move);
+      return { grindSteps: 0, ratio: more ? 0.5 : -0.5, lever, instruction: `Use slightly ${more ? "more" : "less"} water than last time.` };
+    }
+    if (lever === "temp") return { grindSteps: 0, ratio: 0, tempC: -2, lever, instruction: "Drop the water 2\xB0C from last time." };
     if (lever) return { grindSteps: 0, ratio: 0, lever, instruction: `${move.charAt(0).toUpperCase()}${move.slice(1)}.` };
     return { grindSteps: 0, ratio: 0, instruction: "Keep the same approach as last time. It was on target." };
   }
@@ -1418,6 +1433,7 @@ main{padding:var(--s7) 0 var(--s9)}
         lever: change.lever,
         grindSteps: clamp3((last.offset?.grindSteps ?? 0) + change.grindSteps, 3),
         ratio: clamp3((last.offset?.ratio ?? 0) + change.ratio, 1.5),
+        tempC: clamp3((last.offset?.tempC ?? 0) + (change.tempC ?? 0), 4),
         cafe: last.cafe,
         lastGrindSteps: last.grindSteps
       };
@@ -1427,9 +1443,11 @@ main{padding:var(--s7) 0 var(--s9)}
     if (!similar) return null;
     const grindSteps = clamp3(similar.offset?.grindSteps ?? 0, 3);
     const ratio = clamp3(similar.offset?.ratio ?? 0, 1.5);
+    const tempC = clamp3(similar.offset?.tempC ?? 0, 4);
     const moves = [
       grindSteps ? `grind ${Math.abs(grindSteps)} step${Math.abs(grindSteps) === 1 ? "" : "s"} ${grindSteps < 0 ? "finer" : "coarser"}` : "",
-      ratio ? `use slightly ${ratio < 0 ? "less" : "more"} water` : ""
+      ratio ? `use slightly ${ratio < 0 ? "less" : "more"} water` : "",
+      tempC ? `drop the water ${Math.abs(tempC)}\xB0C` : ""
     ].filter(Boolean).join(" and ");
     return {
       scope: "similar-coffee",
@@ -1437,9 +1455,10 @@ main{padding:var(--s7) 0 var(--s9)}
       ts: similar.ts,
       cause: "on target",
       instruction: moves ? `${moves.charAt(0).toUpperCase()}${moves.slice(1)}.` : "Start with this plan as it stands.",
-      lever: grindSteps ? "grind" : ratio ? "ratio" : void 0,
+      lever: grindSteps ? "grind" : ratio ? "ratio" : tempC ? "temp" : void 0,
       grindSteps,
-      ratio
+      ratio,
+      tempC
     };
   }
   function bagAge(days, roast = "") {
@@ -1643,6 +1662,7 @@ main{padding:var(--s7) 0 var(--s9)}
           const ceiling = Math.max(now, 96);
           setParam("temp", `${Math.min(ceiling, now + age2.tempC)}\xB0C`, "older coffee gives up flavour more slowly");
         }
+        if (learned?.tempC) setParam("temp", `${read("temp", /(\d+(?:\.\d+)?)/) + learned.tempC}\xB0C`, `learned from ${learned.source}`);
         if (learned?.ratio) setParam("ratio", `1:${+(read("ratio", /:(\d+(?:\.\d+)?)/) + learned.ratio).toFixed(1)}`, `learned from ${learned.source}`);
         const contextGrindSteps = finalGrind(age2?.grindSteps ?? 0, learned).total;
         const dose = Number(params.find((p) => p.name === "dose")?.value.match(/[\d.]+/)?.[0] ?? 15);
@@ -1897,7 +1917,7 @@ main{padding:var(--s7) 0 var(--s9)}
       lever: learned.lever ?? "pour",
       decision: learned.lever === "grind" && grind.text || learned.instruction,
       why: learned.cause === "on target" ? "Your last cup of this coffee matched the plan, so there is nothing to fix." : `Your last cup of this coffee pointed to ${learned.cause}. Change only this, then taste again.`,
-      expected: learned.lever === "grind" ? grind.change < 0 ? impacts("\u2191 Sweetness", "\u2193 Sourness") : !grind.change ? impacts("Same cup again") : impacts("\u2191 Clarity", "\u2193 Bitterness") : learned.lever === "ratio" ? impacts("\u2191 Body", "\u2191 Strength") : learned.lever === "agitation" ? impacts("\u2191 Clarity", "\u2193 Dryness") : learned.lever === "water" ? impacts("\u2191 Liveliness") : impacts("Same cup again"),
+      expected: learned.lever === "grind" ? grind.change < 0 ? impacts("\u2191 Sweetness", "\u2193 Sourness") : !grind.change ? impacts("Same cup again") : impacts("\u2191 Clarity", "\u2193 Bitterness") : learned.lever === "ratio" ? /more/.test(learned.instruction) ? impacts("\u2193 Strength", "\u2191 Flavour separation") : impacts("\u2191 Body", "\u2191 Strength") : learned.lever === "temp" ? impacts("\u2193 Ferment character", "\u2191 Clarity") : learned.lever === "agitation" ? impacts("\u2191 Clarity", "\u2193 Dryness") : learned.lever === "water" ? impacts("\u2191 Liveliness") : impacts("Same cup again"),
       tradeoffs: ["One change per brew, so the next cup tells you whether it worked."]
     });
     if (age(observation.coffee.roastAgeDays) <= 7) add({
@@ -2217,7 +2237,9 @@ main{padding:var(--s7) 0 var(--s9)}
   }
 
   // packages/diagnosis/diagnosis-engine.ts
-  var has2 = (s, ...w) => w.some((x) => s.includes(x));
+  var has2 = (s, ...w) => new RegExp(`\\b(?:${w.join("|")})(?:ness|ish|er)?\\b`).test(s);
+  var POSITIVE = ["sweet", "sweetness", "juicy", "clean", "balanced", "delicious", "lovely", "great", "excellent", "perfect", "good", "nice", "beautiful", "syrupy", "silky", "vibrant", "love", "loved"];
+  var clock = (n2) => `${Math.floor(n2 / 60)}:${String(Math.round(n2 % 60)).padStart(2, "0")}`;
   function createDiagnosisEngine() {
     return {
       diagnose(expected, outcome, s, cal) {
@@ -2234,22 +2256,34 @@ main{padding:var(--s7) 0 var(--s9)}
           calibrationNote = r.note;
           translated = r.used;
         }
-        const notes = noteTerms.join(" ").toLowerCase().replace(/\b(?:not|no|never|without|isn['’]t|wasn['’]t)\s+(?:(?:at all|too|very|any|so|longer|really|a bit)\s+)?[a-z]+/g, " ");
+        const notes = noteTerms.join(" ").toLowerCase().replace(/\b(?:not|no|never|without|isn['’]t|wasn['’]t)\s+(?:(?:at all|too|very|any|so|longer|really|a bit)\s+)?[a-z]+/g, " ").replace(/\b(?:sour (?:cherry|cherries|plum|candy|sweets)|bitter (?:orange|chocolate|cocoa))\b/g, " ");
         const gap = (a) => (obs[a] ?? expected[a]) - expected[a];
-        const stalled = /stall|slow drawdown|clog|chok/.test(notes) || Boolean(outcome.execution?.drawdownSeconds && outcome.execution.drawdownSeconds > 210);
+        const drained = outcome.execution?.drawdownSeconds;
+        const target = outcome.execution?.targetSeconds;
+        const slow = Boolean(drained && drained > (target ? target + 30 : 210));
+        const saidStalled = /\bstall|slow drawdown|\bclog|\bchok/.test(notes);
         const mixed = has2(notes, "sour", "hollow", "thin") && has2(notes, "bitter", "dry", "astringent");
         let cause = "", because = "";
         const adjustments = [];
         const loop = s.id;
-        if (stalled || mixed) {
+        const praised = has2(notes, ...POSITIVE);
+        const fault = has2(notes, "bitter", "harsh", "ashy", "astringent", "astringency", "dry", "drying", "muddy", "unclear", "silty", "sour", "sharp", "hollow", "empty", "thin", "salty", "short finish", "weak", "watery", "flat", "dull", "lifeless", "boozy", "fermenty", "too strong", "too intense", "too heavy");
+        if (outcome.liked) {
+          cause = "on target";
+          because = "this is the cup you wanted, so nothing changes.";
+        } else if (mixed || saidStalled) {
           cause = "uneven extraction / fines-heavy drawdown";
-          because = "the cup shows both early sourness and late dryness, so different parts of the bed are extracting at different rates.";
+          because = mixed ? "the cup shows both early sourness and late dryness, so different parts of the bed are extracting at different rates." : "the bed stalled, which points to fines clogging the paper.";
+          adjustments.push({ lever: "grind", move: "grind 1 step coarser", loopsTo: loop });
+        } else if (slow && (fault || !praised) && !has2(notes, "too strong", "weak", "watery", "boozy", "fermenty")) {
+          cause = "slow drawdown";
+          because = `it drained at ${clock(drained)}${target ? ` against a ${clock(target)} finish` : ""}. Fines are likely blocking the paper, and grinding finer would slow it further.`;
           adjustments.push({ lever: "grind", move: "grind 1 step coarser", loopsTo: loop });
         } else if (has2(notes, "bitter", "harsh", "ashy")) {
           cause = "over-extraction";
           because = "the bitter, drying compounds dissolve last \u2014 you've gone past sweetness into the harsh tail.";
           adjustments.push({ lever: "grind", move: "grind 1 step coarser", loopsTo: loop });
-        } else if (has2(notes, "astringent", "drying")) {
+        } else if (has2(notes, "astringent", "astringency", "dry", "drying")) {
           cause = "over-agitation (fines)";
           because = "too much agitation or too many fines pulls a drying, astringent edge.";
           adjustments.push({ lever: "agitation", move: "pour more gently, fewer agitations", loopsTo: loop });
@@ -2257,7 +2291,7 @@ main{padding:var(--s7) 0 var(--s9)}
           cause = "unclear extraction (fines / uneven bed)";
           because = "fines and an uneven bed blur flavour separation.";
           adjustments.push({ lever: "grind", move: "grind slightly coarser", loopsTo: loop });
-        } else if (has2(notes, "sour", "sharp", "hollow", "empty", "thin")) {
+        } else if (has2(notes, "sour", "sharp", "hollow", "empty", "thin", "salty", "short finish")) {
           cause = "under-extraction";
           because = "the sweetness hasn't developed yet \u2014 that hollow/sour edge means you stopped short of the mid-curve.";
           adjustments.push({ lever: "grind", move: "grind 1 step finer", loopsTo: loop });
@@ -2265,6 +2299,14 @@ main{padding:var(--s7) 0 var(--s9)}
           cause = "low strength (fine, but dilute)";
           because = "extraction is roughly right; the cup is just thin \u2014 concentration, not extraction.";
           adjustments.push({ lever: "ratio", move: "tighten the ratio (a little less water)", loopsTo: loop });
+        } else if (has2(notes, "too strong", "too intense", "too heavy")) {
+          cause = "high strength";
+          because = "it is concentrated, not over-extracted, so dilute it and leave the grind alone.";
+          adjustments.push({ lever: "ratio", move: "open the ratio (a little more water)", loopsTo: loop });
+        } else if (has2(notes, "boozy", "fermenty")) {
+          cause = "volatile ferment notes pushed too hard";
+          because = "heat lifts the ferment character on this kind of lot before it adds sweetness.";
+          adjustments.push({ lever: "temp", move: "drop the water 2\xB0C", loopsTo: loop });
         } else if (has2(notes, "flat", "dull", "lifeless")) {
           cause = "muted (water or stale coffee)";
           because = "flatness usually points to over-buffered water or aged coffee, not technique.";
@@ -2277,6 +2319,9 @@ main{padding:var(--s7) 0 var(--s9)}
           cause = "under-extraction";
           because = "the sweetness came in below plan, which means you stopped short of the mid-curve.";
           adjustments.push({ lever: "grind", move: "grind 1 step finer", loopsTo: loop });
+        } else if (outcome.rated === false && !praised) {
+          cause = "not enough to go on";
+          because = "nothing you wrote names a fault, and no slider was rated.";
         } else {
           cause = "on target";
           because = "the cup matched the plan \u2014 no correction needed. Lock this in.";
@@ -2420,9 +2465,9 @@ main{padding:var(--s7) 0 var(--s9)}
       session.last = r;
       return r;
     },
-    diagnose(observed, notes, execution) {
+    diagnose(observed, notes, execution, reading = {}) {
       if (!session.last) return null;
-      const outcome = { recipeRef: session.last.strategy.id, observed, notes, execution };
+      const outcome = { recipeRef: session.last.strategy.id, observed, notes, execution, ...reading };
       return diagnosisEngine.diagnose(session.last.recipe.predictedCup, outcome, session.last.strategy);
     },
     applyLearning(d) {
@@ -2590,6 +2635,7 @@ main{padding:var(--s7) 0 var(--s9)}
     </div>
 
     <div class="card focal">
+      <span class="tag" id="exampleTag" style="margin-bottom:10px">Example coffee</span>
       <h1 id="coffeeTitle" class="card-title">Colombia · Risaralda · Milan</h1>
       <div class="bean">
         <div class="bean-left">
@@ -2610,6 +2656,7 @@ main{padding:var(--s7) 0 var(--s9)}
               <div class="roast-scale" id="roastScale" aria-label="Roast level: light">
                 <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
               </div>
+              <div class="micro" id="roastText" style="margin-top:4px"></div>
             </div>
           </div>
 
@@ -2724,11 +2771,17 @@ main{padding:var(--s7) 0 var(--s9)}
         <button class="btn btn-ghost" id="timerBtn">Start brew timer</button>
       </div>
       <div class="timer" id="brewTimer">
-        <div class="clock" id="timerClock">0:00</div>
+        <div class="timer-top">
+          <div><span class="label">Brew time</span><div class="clock" id="timerClock">0:00</div></div>
+          <div class="next" id="cueNext"><span class="label" id="cueLabel">Next pour in</span><div class="count" id="cueCount">0:00</div></div>
+        </div>
+        <div class="target" id="cueTarget"></div>
         <div class="now" id="timerNow">Ready when you are.</div>
         <div class="ctrl">
+          <button class="btn btn-primary" id="timerDone" hidden>Drained</button>
           <button class="btn btn-primary" id="timerToggle">Start</button>
           <button class="btn btn-ghost" id="timerReset">Reset</button>
+          <button class="btn btn-quiet" id="timerSound" aria-pressed="true">Sound on</button>
           <button class="btn btn-quiet" id="timerClose">Close</button>
         </div>
         <div class="rescue" id="rescue">
@@ -2823,10 +2876,11 @@ main{padding:var(--s7) 0 var(--s9)}
         </div>
       </div>
 
-      <div style="margin-top:24px"><button class="btn btn-primary" id="diagnoseBtn">
+      <p class="micro" style="margin:18px 0 0">Rate only what stood out. Anything you leave alone is ignored.</p>
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap" id="debriefActions"><button class="btn btn-primary" id="diagnoseBtn">
         Diagnose this brew
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-      </button></div>
+      </button><button class="btn btn-ghost" id="lovedBtn">Loved it, lock it in</button></div>
 
       <!-- Diagnosis reveal -->
       <div class="diagnosis" id="diagnosis">
@@ -3318,7 +3372,11 @@ function setupPlan(){
     {t:`First pour — to ${roundedGrams(water*.55)}g`,m:'0:40',w:'Pour low and centred to keep the concentrate clean.'},
     {t:`Final pour — to ${water}g`,m:'1:10',w:'Finish steadily, draw down over ice, then swirl until chilled.'}
   ];
-  return {dose,water,ice,temp,ratio,grind,steps,inspiration,mechanism,notes:[decision?`Decision: ${decision.decision}`:'Generate a decision after logging the coffee.']};
+  // Drawdown window in seconds. Only plans that state one get judged on it.
+  const range=/(\d+:\d\d)–(\d+:\d\d)/.exec(steps[steps.length-1].t==='Drawdown'?steps[steps.length-1].m:'');
+  // Chemex paper drains slower than the cone clock above, so its time is recorded but not judged.
+  const finish=/chemex/.test(brewer)?null:range?[parseClock(range[1]),parseClock(range[2])]:!iced&&/switch/.test(brewer)?[null,180]:null;
+  return {dose,water,ice,temp,ratio,grind,steps,finish,inspiration,mechanism,notes:[decision?`Decision: ${decision.decision}`:'Generate a decision after logging the coffee.']};
 }
 /* The café's pour rhythm on a draining brewer: their share of water per pour, our clock. */
 function cafeSteps(pours,water){
@@ -3421,27 +3479,98 @@ function buildTimer(rec){
   TIMER.total=last+20; BREW_TRACE={started:false,steps:[],planned:TIMER.steps.map(s=>({label:s.label,at:s.at}))}; resetTimer();
 }
 function currentStep(){let cur=null;TIMER.steps.forEach(m=>{if(TIMER.elapsed>=m.at)cur=m;});return cur;}
-function renderTimer(){
-  const clk=$('#timerClock');if(clk)clk.textContent=fmt(TIMER.elapsed);
-  const cur=currentStep(),nx=TIMER.steps.find(m=>m.at>TIMER.elapsed+0.001),now=$('#timerNow');
-  if(cur&&BREW_TRACE.started&&!BREW_TRACE.steps.some(s=>s.i===cur.i)) BREW_TRACE.steps.push({i:cur.i,label:cur.label,at:Math.round(TIMER.elapsed)});
-  if(now){
-    if(TIMER.total>0&&TIMER.elapsed>=TIMER.total) now.innerHTML='<b>Done</b> — lift the brewer, give it a swirl, and taste.';
-    else if(TIMER.elapsed>0.5&&cur) now.innerHTML='Now: <b>'+cur.label+'</b>'+(nx?(' · next '+nx.label+' at '+fmt(nx.at)):'');
-    else {const f=TIMER.steps[0];now.innerHTML=f?('First up: <b>'+f.label+'</b> at '+fmt(f.at)):'Ready when you are.';}
-  }
-  $$('#steps .step-row').forEach((row,i)=>row.classList.toggle('active',!!cur&&cur.i===i&&TIMER.elapsed>0.5&&TIMER.elapsed<TIMER.total));
+const PLAN_FINISH=()=>CURRENT_PLAN&&CURRENT_PLAN.finish||null;
+function stepGrams(s){return +(/([\d.]+)g\b/.exec(s&&!/ice to/i.test(s.label)&&s.label||'')||[])[1]||0;}
+/* Pouring at 5 g/s. The timed recipes in the library run from 3 g/s (Roy, Lume) to 11 g/s (Glitch V60). */
+const POUR_RATE=5;
+function cueFor(step){
+  if(!step) return '';
+  const grams=stepGrams(step);
+  if(!grams) return htmlEsc(step.label);
+  const before=Math.max(0,...TIMER.steps.filter(s=>s.i<step.i).map(stepGrams)), add=grams-before;
+  const valve=/close valve/i.test(step.label)?'Close valve, pour to ':/bloom/i.test(step.label)?'Bloom to ':/fill/i.test(step.label)?'Fill to ':'Pour to ';
+  return `${valve}${grams}g<small>+${add}g, about ${Math.round(add/POUR_RATE)}s at ${POUR_RATE} g/s</small>`;
 }
-function tick(){if(!TIMER.running)return;TIMER.elapsed=(performance.now()-TIMER.t0)/1000;renderTimer();if(TIMER.elapsed<TIMER.total+1)TIMER.raf=requestAnimationFrame(tick);else pauseTimer();}
-function startTimer(){if(TIMER.running)return;TIMER.running=true;BREW_TRACE.started=true;TIMER.t0=performance.now()-TIMER.elapsed*1000;const b=$('#timerToggle');if(b)b.textContent='Pause';tick();}
-function pauseTimer(){TIMER.running=false;if(TIMER.raf)cancelAnimationFrame(TIMER.raf);const b=$('#timerToggle');if(b)b.textContent=(TIMER.total>0&&TIMER.elapsed>=TIMER.total)?'Start':'Resume';}
-function resetTimer(){TIMER.running=false;if(TIMER.raf)cancelAnimationFrame(TIMER.raf);TIMER.elapsed=0;const b=$('#timerToggle');if(b)b.textContent='Start';clearRescue();renderTimer();}
+function renderTimer(){
+  const el=TIMER.elapsed, set=(id,v)=>{const e=$(id);if(e&&e.innerHTML!==v)e.innerHTML=v;}, show=(id,on)=>{const e=$(id);if(e)e.hidden=!on;};
+  const cur=currentStep(), nx=TIMER.steps.find(m=>m.at>el+0.001&&m.label!=='Drawdown'), win=PLAN_FINISH(), last=TIMER.steps[TIMER.steps.length-1];
+  const live=BREW_TRACE.started||el!==0, done=TIMER.finish!=null, first=TIMER.steps.filter(s=>s.at===0).pop()||TIMER.steps[0];
+  set('#timerClock',fmt(done?TIMER.finish:el));
+  if(cur&&el>=0&&BREW_TRACE.started&&!BREW_TRACE.steps.some(s=>s.i===cur.i)) BREW_TRACE.steps.push({i:cur.i,label:cur.label,at:Math.round(el)});
+  const left=nx?nx.at-el:0;
+  show('#cueNext',live&&!done&&(!!nx||!!win));
+  if(nx){set('#cueLabel',el<0?'Start in':stepGrams(nx)?'Next pour in':'Next in');set('#cueCount',fmt(Math.ceil(left)));}
+  else if(win){set('#cueLabel',el>win[1]?'Over by':'Finish by');set('#cueCount',fmt(el>win[1]?el-win[1]:win[1]));}
+  $('#brewTimer')?.classList.toggle('soon',TIMER.running&&!!nx&&left<=3);
+  // In the last 5 seconds the big line switches to the pour that is coming.
+  const lead=nx&&(left<=5||el<0), waiting=!nx&&!!stepGrams(cur)&&el>cur.at+(stepGrams(cur)/POUR_RATE);
+  set('#cueTarget',done?'':lead?cueFor(nx):cur&&(cur.label==='Drawdown'||waiting)?'Let it drain':cueFor(live?cur:first));
+  const window_=win?(win[0]?`${fmt(win[0])}–${fmt(win[1])}`:`by ${fmt(win[1])}`):'';
+  let now;
+  if(done){
+    const off=win?(TIMER.finish>win[1]?` That is ${Math.round(TIMER.finish-win[1])}s over.`:win[0]&&TIMER.finish<win[0]?` That is ${Math.round(win[0]-TIMER.finish)}s early.`:' Right on plan.'):'';
+    now=`<b>Finished at ${fmt(TIMER.finish)}</b>${window_?`. Target ${window_}.${off}`:'.'} <button type="button" class="btn btn-primary" id="toDebrief" style="margin-top:12px;display:flex">Taste and debrief</button>`;
+  }else if(!live) now=first?`First up: <b>${first.label}</b>. You get a 3 second count-in.`:'Ready when you are.';
+  else if(el<0) now='Kettle ready.';
+  else if(nx&&lead) now=`At <b>${fmt(nx.at)}</b>`;
+  else if(nx) now=`Then <b>${nx.label}</b> at ${fmt(nx.at)}`;
+  else now=window_?`Target finish ${window_}. Tap ${finishWord()} when the bed runs dry.`:`Tap ${finishWord()} when it is finished.`;
+  set('#timerNow',now);
+  show('#timerDone',live&&!done&&!nx&&el>=0); show('#rescue',!done); show('#timerToggle',!done);
+  const d=$('#timerDone');if(d)d.textContent=finishWord();
+  $$('#steps .step-row').forEach((row,i)=>row.classList.toggle('active',!!cur&&cur.i===i&&el>0.5&&!done));
+}
+function finishWord(){return SESSION&&SESSION.brewer==='aeropress'?'Pressed':'Drained';}
+
+/* Cues: three short ticks, then a long tone on the pour. Vibration where the phone supports it. */
+let CUE_AUDIO=null, WAKE=null;
+const soundOn=()=>{try{return localStorage.getItem('bh_timer_sound')!=='off';}catch(e){return true;}};
+function beep(freq,sec){
+  if(!CUE_AUDIO||!soundOn()) return;
+  const t=CUE_AUDIO.currentTime,o=CUE_AUDIO.createOscillator(),g=CUE_AUDIO.createGain();
+  o.frequency.value=freq;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+sec);
+  o.connect(g).connect(CUE_AUDIO.destination);o.start(t);o.stop(t+sec+.02);
+}
+function playCues(from,to){
+  if(to-from>2) return; // back from a locked screen: do not fire a burst of old cues
+  const at=[...new Set(TIMER.steps.filter(s=>s.label!=='Drawdown').map(s=>s.at))], hit=t=>from<t&&t<=to;
+  for(const t of at){
+    if([3,2,1].some(k=>hit(t-k))) beep(740,.08);
+    if(hit(t)){beep(1100,.4);navigator.vibrate?.(300);}
+  }
+}
+async function holdScreen(on){
+  try{
+    if(on&&!WAKE&&navigator.wakeLock&&document.visibilityState==='visible'){WAKE=await navigator.wakeLock.request('screen');WAKE.addEventListener('release',()=>{WAKE=null;});if(!TIMER.running) await WAKE.release();}
+    else if(!on&&WAKE) await WAKE.release();
+  }catch(e){WAKE=null;}
+}
+document.addEventListener('visibilitychange',()=>{if(TIMER.running) holdScreen(true);});
+function tick(){
+  if(!TIMER.running)return;
+  const from=TIMER.elapsed;TIMER.elapsed=(performance.now()-TIMER.t0)/1000;
+  playCues(from,TIMER.elapsed);renderTimer();
+  // Runs until the brewer says it drained. The cap only catches a forgotten timer.
+  if(TIMER.elapsed<TIMER.total+300)TIMER.raf=requestAnimationFrame(tick);else pauseTimer();
+}
+function startTimer(){
+  if(TIMER.running)return;
+  try{CUE_AUDIO=CUE_AUDIO||new (window.AudioContext||window.webkitAudioContext)();CUE_AUDIO.resume();}catch(e){CUE_AUDIO=null;}
+  if(!BREW_TRACE.started) TIMER.elapsed=-3.05;
+  TIMER.finish=null;BREW_TRACE.finish=null;
+  TIMER.running=true;BREW_TRACE.started=true;TIMER.t0=performance.now()-TIMER.elapsed*1000;
+  const b=$('#timerToggle');if(b)b.textContent='Pause';holdScreen(true);tick();
+}
+function pauseTimer(){TIMER.running=false;if(TIMER.raf)cancelAnimationFrame(TIMER.raf);const b=$('#timerToggle');if(b)b.textContent='Resume';holdScreen(false);}
+function finishTimer(){pauseTimer();TIMER.finish=TIMER.elapsed;BREW_TRACE.finish=Math.round(TIMER.elapsed);renderTimer();}
+function resetTimer(){TIMER.running=false;if(TIMER.raf)cancelAnimationFrame(TIMER.raf);TIMER.elapsed=0;TIMER.finish=null;BREW_TRACE.started=false;BREW_TRACE.steps=[];BREW_TRACE.finish=null;holdScreen(false);const b=$('#timerToggle');if(b)b.textContent='Start';clearRescue();renderTimer();}
 function clearRescue(){BREW_TRACE.rescue=null;const o=$('#rescueOut');if(o)o.innerHTML='';$$('[data-rescue]').forEach(b=>b.setAttribute('aria-pressed','false'));}
 function buildReplay(diagnosis){
   if(!BREW_TRACE.started) return 'No timer trace was recorded. The diagnosis uses your tasting result only, so the brew-path explanation is limited.';
   const completed=BREW_TRACE.steps.length, planned=BREW_TRACE.planned.length;
   const flagged=BREW_TRACE.rescue?` You flagged it draining too ${BREW_TRACE.rescue.problem} at ${fmt(BREW_TRACE.rescue.at)}.`:'';
-  const path=`Timer trace recorded ${completed}/${planned} planned stages.${flagged}`.replace(/\.$/,'');
+  const path=`Timer trace recorded ${completed}/${planned} planned stages.${flagged}`+(BREW_TRACE.finish?` It finished at ${fmt(BREW_TRACE.finish)}.`:'');
+
   if(diagnosis.cause==='under-extraction') return `${path}. The cup points to insufficient extraction before sweetness developed; repeat the same sequence with the stated finer-grind or heat change, not both.`;
   if(diagnosis.cause==='over-extraction') return `${path}. The cup points to too much late-stage extraction; reduce the stated energy input before changing the pour structure.`;
   if(diagnosis.cause.includes('agitation')) return `${path}. The cup points to fines movement during the brew; keep the same timings and reduce bed movement next time.`;
@@ -3590,7 +3719,9 @@ $$('.slider').forEach(s=>{
     const sc=scales[name]||[]; const i=Math.min(sc.length-1,Math.floor(v/(100/sc.length)));
     if(sc[i]){ num.textContent=sc[i][0]; if(tdesc) tdesc.textContent=sc[i][1]; }
   }
+  const rate=()=>{s.classList.remove('unrated');knob.removeAttribute('aria-valuetext');};
   function fromX(e){
+    rate();
     const r=range.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX)-r.left;
     set(x/r.width*100);
   }
@@ -3599,10 +3730,12 @@ $$('.slider').forEach(s=>{
   window.addEventListener('pointermove',e=>{if(drag)fromX(e);});
   window.addEventListener('pointerup',()=>{drag=false;range.classList.remove('drag');});
   knob.addEventListener('keydown',e=>{
-    if(['ArrowRight','ArrowUp'].includes(e.key)){set(v+4);e.preventDefault();}
-    if(['ArrowLeft','ArrowDown'].includes(e.key)){set(v-4);e.preventDefault();}
+    if(['ArrowRight','ArrowUp'].includes(e.key)){rate();set(v+4);e.preventDefault();}
+    if(['ArrowLeft','ArrowDown'].includes(e.key)){rate();set(v-4);e.preventDefault();}
   });
-  set(v);
+  /* A slider counts only once it is moved. Its resting position is not a tasting note. */
+  s._unrate=()=>{s.classList.add('unrated');knob.setAttribute('aria-valuetext','Not rated');num.textContent='Not rated';if(tdesc) tdesc.textContent='';};
+  set(v);s._unrate();
 });
 
 /* ---------- Bean photos — matched from saved bag/farm photos ----------
@@ -3777,26 +3910,37 @@ let CURRENT_TASTER='joseph';
 })();
 
 /* ---------- Platform diagnosis reveal ---------- */
-$('#diagnoseBtn').addEventListener('click',async function(){
-  const d=$('#diagnosis');
-  this.innerHTML='<span class="reasoning"><span class="orb"></span> Reading your notes…</span>';
-  this.disabled=true;
+let DEBRIEF_SAVED=false;
+$('#lovedBtn').addEventListener('click',()=>runDebrief(true));
+$('#diagnoseBtn').addEventListener('click',()=>runDebrief(false));
+async function runDebrief(liked){
+  const d=$('#diagnosis'), btn=$('#diagnoseBtn');
+  const idle=()=>{btn.disabled=false;btn.textContent='Diagnose this brew';};
+  btn.innerHTML='<span class="reasoning"><span class="orb"></span> Reading your notes…</span>';
+  btn.disabled=true;
   if(!PLATFORM_REC) await refreshPlatformRecommendation();
-  if(!window.BrewEngine||!PLATFORM_REC){this.disabled=false;this.textContent='Diagnose this brew';toast('The platform engine is unavailable — try generating the plan again.');return;}
+  if(!window.BrewEngine||!PLATFORM_REC){idle();toast('The platform engine is unavailable — try generating the plan again.');return;}
   const reflection=readReflection();
   const predicted=window.BrewEngine.predictedCup()||{};
-  const observed={sweetness:(reflection.Sweetness||50)/100,body:(reflection.Body||50)/100,acidity:(reflection.Acidity||50)/100,clarity:(reflection.Clarity||50)/100,floral:predicted.floral||.5,juiciness:predicted.juiciness||.5};
+  const rated=(axis,key)=>reflection[axis]===undefined?predicted[key]:reflection[axis]/100;
+  const observed={sweetness:rated('Sweetness','sweetness'),body:rated('Body','body'),acidity:rated('Acidity','acidity'),clarity:rated('Clarity','clarity'),floral:predicted.floral||.5,juiciness:predicted.juiciness||.5};
   const cupNotes=($('#tasteNotes').value||'').trim();
   const notes=cupNotes ? [cupNotes] : [];
-  const diagnosis=window.BrewEngine.diagnose(observed,notes);
+  const win=PLAN_FINISH(), execution=BREW_TRACE.finish?{drawdownSeconds:BREW_TRACE.finish,targetSeconds:win?win[1]:undefined}:undefined;
+  // Without a stated window (iced, AeroPress) drain time is recorded but not judged.
+  const diagnosis=window.BrewEngine.diagnose(observed,notes,win?execution:undefined,{liked,rated:Object.keys(reflection).length>0});
+  if(diagnosis.cause==='not enough to go on'){
+    idle();toast('Name one fault, rate a slider, or tap Loved it');$('#tasteNotes').focus();return;
+  }
   const t=TASTERS[CURRENT_TASTER]||TASTERS.joseph;
   const adjustments=(diagnosis.adjustments||[]).map(a=>`<div class="check"><span class="box">✓</span><div><div class="ct">${htmlEsc(a.move)}</div><div class="cd">Lever: ${htmlEsc(a.lever)} · loops back to the extraction strategy.</div></div></div>`).join('');
   const replay=buildReplay(diagnosis);
-  d.innerHTML=`<hr class="divider"><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap"><h3>The diagnosis</h3><span class="cal-pill ${t.role==='calibrator'?'is-panel':'is-owner'}">Sensory confidence: ${htmlEsc(diagnosis.sensoryConfidence||'Limited')} · ${htmlEsc(t.name)}</span><span style="flex:1"></span><span class="loop-tag">platform loop ↑</span></div><p class="ai-quote" style="font-size:17px;margin:6px 0 16px">${htmlEsc(diagnosis.cause)} — ${htmlEsc(diagnosis.because)}</p><details class="decision-detail"><summary>Brew replay</summary><p class="support" style="margin:10px 0 0">${htmlEsc(replay)}</p></details>${adjustments||'<p class="support">On target — keep this as the reference cup.</p>'}<div style="margin-top:18px"><button class="btn btn-ghost" id="applyBtn">Apply to next brew</button></div>`;
-  d.classList.add('show');this.style.display='none';d.scrollIntoView({behavior:'smooth',block:'center'});
+  d.innerHTML=`<hr class="divider"><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap"><h3>The diagnosis</h3><span class="cal-pill ${t.role==='calibrator'?'is-panel':'is-owner'}">Sensory confidence: ${htmlEsc(diagnosis.sensoryConfidence||'Limited')} · ${htmlEsc(t.name)}</span><span style="flex:1"></span><span class="loop-tag">platform loop ↑</span></div><p class="ai-quote" style="font-size:17px;margin:6px 0 16px">${htmlEsc(diagnosis.cause)} — ${htmlEsc(diagnosis.because)}</p><details class="decision-detail"><summary>Brew replay</summary><p class="support" style="margin:10px 0 0">${htmlEsc(replay)}</p></details>${adjustments||'<p class="support">Your next plan for this coffee starts from here.</p>'}<div style="margin-top:18px"><button class="btn btn-ghost" id="applyBtn">${liked?'Saved':'Apply to next brew'}</button></div>`;
+  d.classList.add('show');$('#debriefActions').style.display='none';d.scrollIntoView({behavior:'smooth',block:'center'});
   const apply=$('#applyBtn');
-  if(apply) apply.addEventListener('click',async()=>{apply.disabled=true;attachReflection(diagnosis);SESSION.skipLesson=false;persistFeedback(diagnosis);await refreshPlatformRecommendation();toast('Equipment signal saved locally; calibration changes only after a consistent pattern.');document.getElementById('radar-sec').scrollIntoView({behavior:'smooth'});});
-});
+  if(liked){apply.disabled=true;attachReflection(diagnosis);DEBRIEF_SAVED=true;SESSION.skipLesson=false;persistFeedback(diagnosis);await refreshPlatformRecommendation();toast('Locked in as your reference for this coffee');return;}
+  if(apply) apply.addEventListener('click',async()=>{apply.disabled=true;attachReflection(diagnosis);DEBRIEF_SAVED=true;SESSION.skipLesson=false;persistFeedback(diagnosis);await refreshPlatformRecommendation();toast('Equipment signal saved locally; calibration changes only after a consistent pattern.');document.getElementById('radar-sec').scrollIntoView({behavior:'smooth'});});
+}
 
 /* ---------- Toasts ---------- */
 function toast(msg){const t=$('#toast');$('#toastMsg').textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
@@ -4090,12 +4234,15 @@ $('#brewBtn').addEventListener('click',async()=>{
   const bagDays=bag?daysSinceRoast(bag.roastDate):undefined;
   const roastAgeDays=bagDays!==undefined&&ageBucket(bagDays)===age?bagDays:platformAgeDays(age);
   const exactAge=roastAgeDays===bagDays&&bagDays!==undefined?`${bagDays} day${bagDays===1?'':'s'}`:age;
-  setTxt('mProcess',process);setTxt('mAge',exactAge);setTxt('mAlt',alt);
-  if(roast){
+  // Unknown stays visibly unknown: never leave the example's or the last coffee's value on screen.
+  setTxt('mProcess',process||'Not given');setTxt('mAge',exactAge||'Not given');setTxt('mAlt',alt||'Not given');
+  $('#exampleTag')?.remove();
+  {
     const map={'Light':1,'Medium-light':2,'Medium':3,'Medium-dark':4,'Dark':5};
-    const n=map[roast]||2;
+    const n=map[roast]||0;
+    setTxt('roastText',roast||'Not given');
     $$('#roastScale i').forEach((b,i)=>b.classList.toggle('on',i<n));
-    $('#roastScale').setAttribute('aria-label','Roast level: '+roast);
+    $('#roastScale').setAttribute('aria-label','Roast level: '+(roast||'not given'));
   }
   const explicitFlavours=parseFlavours(text);
   const flav=explicitFlavours.length?explicitFlavours:parseFlavours(databaseProfile?.notes?.join(', ')||'');
@@ -4261,8 +4408,11 @@ function renderBeans(){
 })();
 /* A new cup needs a fresh debrief: the button hides itself after each diagnosis. */
 function resetDebrief(){
-  const b=$('#diagnoseBtn'),d=$('#diagnosis'); if(!b||!d||b.style.display!=='none') return;
-  b.style.display='';b.disabled=false;b.textContent='Diagnose this brew';d.classList.remove('show');
+  const b=$('#diagnoseBtn'),d=$('#diagnosis'),row=$('#debriefActions'); if(!b||!d||row.style.display!=='none') return;
+  row.style.display='';b.disabled=false;b.textContent='Diagnose this brew';d.classList.remove('show');
+  if(!DEBRIEF_SAVED) return;
+  // The last cup's words are saved with it, so they must not diagnose the next one.
+  DEBRIEF_SAVED=false;$('#tasteNotes').value='';$$('.slider').forEach(x=>x._unrate&&x._unrate());
 }
 ['#genBtn','#timerBtn'].forEach(id=>$(id)?.addEventListener('click',resetDebrief));
 $$('[data-rescue]').forEach(b=>b.addEventListener('click',()=>{
@@ -4359,12 +4509,12 @@ function logBrew(){
     goal:vals.slice(),recipeId:rec.id||null,recipeName:rec.name||$('#detailTitle').textContent,
     appliedPlan:CURRENT_PLAN?{dose:CURRENT_PLAN.dose,water:CURRENT_PLAN.water,temp:CURRENT_PLAN.temp,ratio:CURRENT_PLAN.ratio,setupNotes:CURRENT_PLAN.notes}:null,
     beanId:SESSION.beanId||'',gearKnown:!!SESSION.gearKnown,format:SESSION.recipeType,
-    offset:{grindSteps:currentLesson()?.grindSteps||0,ratio:currentLesson()?.ratio||0},grindSteps:planGrind()?.total||0,cafe:activeCafe(),
+    offset:{grindSteps:currentLesson()?.grindSteps||0,ratio:currentLesson()?.ratio||0,tempC:currentLesson()?.tempC||0},grindSteps:planGrind()?.total||0,cafe:activeCafe(),
     reflection:null});
   saveBrews(brews); renderHistory(); return brews[brews.length-1];
 }
 function readReflection(){
-  const o={};$$('.slider').forEach(s=>{const k=$('.knob',s);o[s.dataset.taste]=+((k&&k.getAttribute('aria-valuenow'))||s.dataset.v);});return o;
+  const o={};$$('.slider:not(.unrated)').forEach(s=>{const k=$('.knob',s);o[s.dataset.taste]=+((k&&k.getAttribute('aria-valuenow'))||s.dataset.v);});return o;
 }
 function attachReflection(diagnosis){
   const brews=loadBrews(); const key=coffeeFingerprint();
@@ -4373,6 +4523,8 @@ function attachReflection(diagnosis){
   const all=loadBrews(); const i=all.map(b=>b.fingerprint===key&&!b.reflection).lastIndexOf(true);
   if(i<0) return;
   all[i].reflection=readReflection();
+  all[i].notes=($('#tasteNotes').value||'').trim().slice(0,500);
+  if(BREW_TRACE.finish) all[i].drawdownSeconds=BREW_TRACE.finish;
   if(diagnosis){const a=(diagnosis.adjustments||[])[0];all[i].diagnosis={cause:diagnosis.cause,lever:a&&a.lever,move:a&&a.move};}
   const adjustment=diagnosis&&(diagnosis.adjustments||[]).find(a=>a.lever==='grind');
   if(adjustment){
@@ -4400,7 +4552,8 @@ function renderHistory(){
       const when=new Date(b.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'});
       const refl=b.reflection?(' · '+Object.entries(b.reflection).map(([k,v])=>k[0]+Math.round(v)).join(' ')):'';
       const meta=historyMeta(b);
-      return `<div class="item">${historyThumb(`${meta.title} ${b.coffee||''} ${b.origin||''}`,meta.imageUrl)}<div><div class="it-t">${htmlEsc(meta.title)}</div><div class="it-s">${when} · ${b.recipeName||'—'}${refl}</div></div></div>`;
+      const drained=b.drawdownSeconds?` · finished ${fmt(b.drawdownSeconds)}`:'';
+      return `<div class="item">${historyThumb(`${meta.title} ${b.coffee||''} ${b.origin||''}`,meta.imageUrl)}<div><div class="it-t">${htmlEsc(meta.title)}</div><div class="it-s">${when} · ${b.recipeName||'—'}${refl}${drained}</div></div></div>`;
     }).join('');
 }
 $('#saveRecipe').addEventListener('click',function(){logBrew();const o=this.textContent;this.textContent='Saved ✓';toast('Brew saved to this browser — see "Your previous brews" below.');setTimeout(()=>{this.textContent=o;},1600);});
@@ -4413,6 +4566,11 @@ $$('button').forEach(b=>{ if(/^\s*log this brew\s*$/i.test(b.textContent)) b.add
   if(openBtn) openBtn.addEventListener('click',()=>{ if(panel){panel.classList.add('show');resetTimer();startTimer();panel.scrollIntoView({behavior:'smooth',block:'center'});} });
   const tog=$('#timerToggle'); if(tog) tog.addEventListener('click',()=>{ TIMER.running?pauseTimer():startTimer(); });
   const rst=$('#timerReset'); if(rst) rst.addEventListener('click',resetTimer);
+  $('#timerDone')?.addEventListener('click',finishTimer);
+  $('#timerNow')?.addEventListener('click',e=>{if(e.target.closest('#toDebrief')) $('#tasteNotes').scrollIntoView({behavior:'smooth',block:'center'});});
+  const snd=$('#timerSound'), paint=()=>{if(snd){snd.textContent=soundOn()?'Sound on':'Sound off';snd.setAttribute('aria-pressed',soundOn());}};
+  if(snd) snd.addEventListener('click',()=>{try{localStorage.setItem('bh_timer_sound',soundOn()?'off':'on');}catch(e){}paint();if(soundOn()){try{CUE_AUDIO=CUE_AUDIO||new (window.AudioContext||window.webkitAudioContext)();CUE_AUDIO.resume();}catch(e){}beep(1100,.3);}});
+  paint();
   const cls=$('#timerClose'); if(cls) cls.addEventListener('click',()=>{ pauseTimer(); if(panel)panel.classList.remove('show'); });
 })();
 renderHistory();

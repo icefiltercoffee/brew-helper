@@ -25,6 +25,10 @@ check('missing process or roast never counts as a match', findCarryover({ ...now
 check('a similar coffee that missed does not transfer', findCarryover(now, [brew({ ...other, diagnosis: under })]) === null);
 check('repeated moves stay bounded', findCarryover(now, [brew({ offset: { grindSteps: -3, ratio: 0 } })]).grindSteps === -3);
 
+check('strength moves water both ways', findCarryover(now, [brew({ diagnosis: { cause: 'high strength', lever: 'ratio', move: 'open the ratio (a little more water)' } })]).ratio === 0.5
+  && findCarryover(now, [brew({ diagnosis: { cause: 'low strength', lever: 'ratio', move: 'tighten the ratio (a little less water)' } })]).ratio === -0.5);
+check('a heat lesson reaches the next plan', findCarryover(now, [brew({ diagnosis: { cause: 'x', lever: 'temp', move: 'drop the water 2°C' } })]).tempC === -2);
+
 // ---- one final grind instruction ----
 const lesson = (o) => findCarryover(now, [brew(o)]);
 const coarser = { cause: 'over-extraction', lever: 'grind', move: 'grind 1 step coarser' };

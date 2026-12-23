@@ -198,6 +198,7 @@ export function createRecipeGenerator(): RecipeGen {
         const ceiling = Math.max(now, 96);
         setParam('temp', `${Math.min(ceiling, now + age.tempC)}°C`, 'older coffee gives up flavour more slowly');
       }
+      if (learned?.tempC) setParam('temp', `${read('temp', /(\d+(?:\.\d+)?)/) + learned.tempC}°C`, `learned from ${learned.source}`);
       if (learned?.ratio) setParam('ratio', `1:${+(read('ratio', /:(\d+(?:\.\d+)?)/) + learned.ratio).toFixed(1)}`, `learned from ${learned.source}`);
       const contextGrindSteps = finalGrind(age?.grindSteps ?? 0, learned).total;
 

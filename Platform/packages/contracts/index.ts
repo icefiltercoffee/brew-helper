@@ -60,7 +60,7 @@ export interface Observation {
 export interface CafeCup { dose?: number; water?: number; temp?: number; brewer?: string; pours?: number[]; }
 
 /** Offset from the engine's own plan. Negative grindSteps = finer; negative ratio = less water. */
-export interface PlanOffset { grindSteps: number; ratio: number; }
+export interface PlanOffset { grindSteps: number; ratio: number; tempC?: number; }
 export interface LearnedAdjustment extends PlanOffset {
   scope: 'same-coffee' | 'similar-coffee';
   source: string; ts: number; cause: string;
@@ -276,7 +276,13 @@ export interface BrewOutcome {
   taster?: TasterId;              // who tasted it (defaults to owner)
   descriptors?: string[];         // free-form flavour terms, pre-translation
   panel?: TastingRecord[];        // present when a calibrator tasted the same cup
+  /** The brewer said this is the cup they wanted. Liking is judged separately from describing. */
+  liked?: boolean;
+  /** Whether any intensity was actually rated. False means `observed` is only the prediction. */
+  rated?: boolean;
   execution?: {
+    /** End of the plan's drawdown window, for judging drawdownSeconds. */
+    targetSeconds?: number;
     actualDoseG?: number;
     actualWaterG?: number;
     drawdownSeconds?: number;

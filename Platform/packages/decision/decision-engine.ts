@@ -47,7 +47,8 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
     why: learned.cause === 'on target' ? 'Your last cup of this coffee matched the plan, so there is nothing to fix.'
       : `Your last cup of this coffee pointed to ${learned.cause}. Change only this, then taste again.`,
     expected: learned.lever === 'grind' ? (grind.change < 0 ? impacts('↑ Sweetness', '↓ Sourness') : !grind.change ? impacts('Same cup again') : impacts('↑ Clarity', '↓ Bitterness'))
-      : learned.lever === 'ratio' ? impacts('↑ Body', '↑ Strength')
+      : learned.lever === 'ratio' ? (/more/.test(learned.instruction) ? impacts('↓ Strength', '↑ Flavour separation') : impacts('↑ Body', '↑ Strength'))
+        : learned.lever === 'temp' ? impacts('↓ Ferment character', '↑ Clarity')
         : learned.lever === 'agitation' ? impacts('↑ Clarity', '↓ Dryness')
           : learned.lever === 'water' ? impacts('↑ Liveliness') : impacts('Same cup again'),
     tradeoffs: ['One change per brew, so the next cup tells you whether it worked.'],

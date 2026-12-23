@@ -33,6 +33,19 @@ check('sliders still decide when the words name no fault', say('nice cup').cause
 check('"not bitter" is not a complaint', say('sweet, not bitter', expected).cause === 'on target' && say('not too sour', expected).cause === 'on target');
 check('a negated fault does not hide a real one', say('not bitter but sour', expected).cause === 'under-extraction');
 
+// 2d. Untouched sliders, liking, strength and drain time.
+const read = (note, o = {}) => dia.diagnose(expected, { recipeRef: 's1', observed: expected, notes: note ? [note] : [], rated: false, ...o }, strat);
+const move = (r) => r.adjustments[0]?.move ?? '';
+check('a praised cup is left alone', read('delicious, sweet and juicy').cause === 'on target');
+check('liking the cup outranks everything', read('a little bitter', { liked: true, execution: { drawdownSeconds: 260, targetSeconds: 180 } }).adjustments.length === 0);
+check('no evidence means no advice', read('').cause === 'not enough to go on' && read('jasmine and peach').adjustments.length === 0);
+check('flavour names are not faults', ['something floral', 'sour cherry', 'bittersweet chocolate', 'dried apricot'].every((n) => read(n).adjustments.length === 0));
+check('too strong adds water and leaves the grind', /more water/.test(move(read('too strong'))));
+check('boozy drops heat', /drop the water/.test(move(read('boozy natural'))));
+check('sour with a normal drain goes finer', /finer/.test(move(read('sour', { execution: { drawdownSeconds: 170, targetSeconds: 180 } }))));
+check('sour with a slow drain goes coarser', /coarser/.test(move(read('sour', { execution: { drawdownSeconds: 230, targetSeconds: 180 } }))));
+check('a long multi-pour plan is not called slow', /finer/.test(move(read('sour', { execution: { drawdownSeconds: 230, targetSeconds: 215 } }))));
+
 // 3. learning routes under-extraction to equipment (grindBias finer)
 const u = learn.apply(d1, { recipeRef: '', observed: {}, notes: [] });
 check(`under-extraction learns equipment grindBias=finer (got ${u.scope}/${u.data?.grindBias})`, u.scope === 'equipment' && u.data?.grindBias === 'finer');

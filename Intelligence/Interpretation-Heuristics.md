@@ -170,6 +170,9 @@ Powers Stage 6. Read the *cup*, name the *mechanism*, prescribe the **smallest**
 | **Thin / watery** | under-extraction or over-dilution | finer; or lower ratio (less water) |
 | **Flat / dull / lifeless** | water buffer too high, or stale coffee | lower-alkalinity water; check roast age |
 | **Weak but not sour** | low strength, extraction ok | lower ratio (more coffee / less water) |
+| **Too strong, but not bitter** | high strength, extraction ok | higher ratio (more water); leave the grind |
+| **Sour, and drained well past the plan's window** | clogged or channelled bed, not a coarse grind | grind coarser; finer would slow it further |
+| **Liked as it is** | none | change nothing; it becomes the reference cup |
 | **Boozy / fermenty (naturals)** | too hot / uneven on a volatile lot | ↓ temp; gentler, even pours |
 
 **One change at a time.** Two simultaneous adjustments make the next brew uninterpretable — the mentor moves the single highest-leverage lever and re-reads.

@@ -11,7 +11,10 @@ import type {
 import { createPalateEngine } from '../palate/palate-engine';
 
 type Axis = keyof RadarPriorities;
-const has = (s: string, ...w: string[]) => w.some((x) => s.includes(x));
+// Whole words only: "something" is not "thin", and "bittersweet" is not "bitter".
+const has = (s: string, ...w: string[]) => new RegExp(`\\b(?:${w.join('|')})(?:ness|ish|er)?\\b`).test(s);
+const POSITIVE = ['sweet', 'sweetness', 'juicy', 'clean', 'balanced', 'delicious', 'lovely', 'great', 'excellent', 'perfect', 'good', 'nice', 'beautiful', 'syrupy', 'silky', 'vibrant', 'love', 'loved'];
+const clock = (n: number) => `${Math.floor(n / 60)}:${String(Math.round(n % 60)).padStart(2, '0')}`;
 
 export function createDiagnosisEngine(): DiagnosisEngine {
   return {
@@ -36,24 +39,42 @@ export function createDiagnosisEngine(): DiagnosisEngine {
 
       // "not bitter" or "no longer sour" must not count as a complaint.
       const notes = noteTerms.join(' ').toLowerCase()
-        .replace(/\b(?:not|no|never|without|isn['’]t|wasn['’]t)\s+(?:(?:at all|too|very|any|so|longer|really|a bit)\s+)?[a-z]+/g, ' ');
+        .replace(/\b(?:not|no|never|without|isn['’]t|wasn['’]t)\s+(?:(?:at all|too|very|any|so|longer|really|a bit)\s+)?[a-z]+/g, ' ')
+        // Flavour names, not faults.
+        .replace(/\b(?:sour (?:cherry|cherries|plum|candy|sweets)|bitter (?:orange|chocolate|cocoa))\b/g, ' ');
       const gap = (a: Axis) => (obs[a] ?? expected[a]) - expected[a];   // negative = fell short
-      const stalled = /stall|slow drawdown|clog|chok/.test(notes) || Boolean(outcome.execution?.drawdownSeconds && outcome.execution.drawdownSeconds > 210);
+      const drained = outcome.execution?.drawdownSeconds;
+      const target = outcome.execution?.targetSeconds;
+      // Judged against the plan's own window: a five-pour brew is meant to finish later than a two-pour.
+      const slow = Boolean(drained && drained > (target ? target + 30 : 210));
+      const saidStalled = /\bstall|slow drawdown|\bclog|\bchok/.test(notes);
       const mixed = (has(notes, 'sour', 'hollow', 'thin') && has(notes, 'bitter', 'dry', 'astringent'));
 
       let cause = '', because = '';
       const adjustments: { lever: Lever; move: string; loopsTo: string }[] = [];
       const loop = s.id;
 
-      if (stalled || mixed) {
+      const praised = has(notes, ...POSITIVE);
+      const fault = has(notes, 'bitter', 'harsh', 'ashy', 'astringent', 'astringency', 'dry', 'drying', 'muddy', 'unclear', 'silty', 'sour', 'sharp', 'hollow', 'empty', 'thin', 'salty', 'short finish', 'weak', 'watery', 'flat', 'dull', 'lifeless', 'boozy', 'fermenty', 'too strong', 'too intense', 'too heavy');
+
+      if (outcome.liked) {
+        cause = 'on target';
+        because = 'this is the cup you wanted, so nothing changes.';
+      } else if (mixed || saidStalled) {
         cause = 'uneven extraction / fines-heavy drawdown';
-        because = 'the cup shows both early sourness and late dryness, so different parts of the bed are extracting at different rates.';
+        because = mixed ? 'the cup shows both early sourness and late dryness, so different parts of the bed are extracting at different rates.'
+          : 'the bed stalled, which points to fines clogging the paper.';
+        adjustments.push({ lever: 'grind', move: 'grind 1 step coarser', loopsTo: loop });
+      } else if (slow && (fault || !praised) && !has(notes, 'too strong', 'weak', 'watery', 'boozy', 'fermenty')) {
+        // A sour cup from a slow bed is channelling or clogging. Finer would slow it further.
+        cause = 'slow drawdown';
+        because = `it drained at ${clock(drained!)}${target ? ` against a ${clock(target)} finish` : ''}. Fines are likely blocking the paper, and grinding finer would slow it further.`;
         adjustments.push({ lever: 'grind', move: 'grind 1 step coarser', loopsTo: loop });
       } else if (has(notes, 'bitter', 'harsh', 'ashy')) {
         cause = 'over-extraction';
         because = "the bitter, drying compounds dissolve last — you've gone past sweetness into the harsh tail.";
         adjustments.push({ lever: 'grind', move: 'grind 1 step coarser', loopsTo: loop });
-      } else if (has(notes, 'astringent', 'drying')) {
+      } else if (has(notes, 'astringent', 'astringency', 'dry', 'drying')) {
         cause = 'over-agitation (fines)';
         because = 'too much agitation or too many fines pulls a drying, astringent edge.';
         adjustments.push({ lever: 'agitation', move: 'pour more gently, fewer agitations', loopsTo: loop });
@@ -61,7 +82,7 @@ export function createDiagnosisEngine(): DiagnosisEngine {
         cause = 'unclear extraction (fines / uneven bed)';
         because = 'fines and an uneven bed blur flavour separation.';
         adjustments.push({ lever: 'grind', move: 'grind slightly coarser', loopsTo: loop });
-      } else if (has(notes, 'sour', 'sharp', 'hollow', 'empty', 'thin')) {
+      } else if (has(notes, 'sour', 'sharp', 'hollow', 'empty', 'thin', 'salty', 'short finish')) {
         cause = 'under-extraction';
         because = "the sweetness hasn't developed yet — that hollow/sour edge means you stopped short of the mid-curve.";
         adjustments.push({ lever: 'grind', move: 'grind 1 step finer', loopsTo: loop });
@@ -69,6 +90,15 @@ export function createDiagnosisEngine(): DiagnosisEngine {
         cause = 'low strength (fine, but dilute)';
         because = 'extraction is roughly right; the cup is just thin — concentration, not extraction.';
         adjustments.push({ lever: 'ratio', move: 'tighten the ratio (a little less water)', loopsTo: loop });
+      } else if (has(notes, 'too strong', 'too intense', 'too heavy')) {
+        // Strength and extraction are separate axes on the brewing control chart.
+        cause = 'high strength';
+        because = 'it is concentrated, not over-extracted, so dilute it and leave the grind alone.';
+        adjustments.push({ lever: 'ratio', move: 'open the ratio (a little more water)', loopsTo: loop });
+      } else if (has(notes, 'boozy', 'fermenty')) {
+        cause = 'volatile ferment notes pushed too hard';
+        because = 'heat lifts the ferment character on this kind of lot before it adds sweetness.';
+        adjustments.push({ lever: 'temp', move: 'drop the water 2°C', loopsTo: loop });
       } else if (has(notes, 'flat', 'dull', 'lifeless')) {
         cause = 'muted (water or stale coffee)';
         because = 'flatness usually points to over-buffered water or aged coffee, not technique.';
@@ -82,6 +112,9 @@ export function createDiagnosisEngine(): DiagnosisEngine {
         cause = 'under-extraction';
         because = "the sweetness came in below plan, which means you stopped short of the mid-curve.";
         adjustments.push({ lever: 'grind', move: 'grind 1 step finer', loopsTo: loop });
+      } else if (outcome.rated === false && !praised) {
+        cause = 'not enough to go on';
+        because = 'nothing you wrote names a fault, and no slider was rated.';
       } else {
         cause = 'on target';
         because = 'the cup matched the plan — no correction needed. Lock this in.';

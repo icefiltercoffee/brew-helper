@@ -21,12 +21,16 @@ const sameGear = (a: CarrySession, b: CarrySession) =>
   same(a.brewer, b.brewer) && same(a.grinder, b.grinder) && (a.format ?? 'hot') === (b.format ?? 'hot');
 
 /** The single change a diagnosis asks for. Zero-offset levers are carried as an instruction. */
-function changeFrom(lever?: Lever, move = ''): { grindSteps: number; ratio: number; instruction: string; lever?: Lever } {
+function changeFrom(lever?: Lever, move = ''): { grindSteps: number; ratio: number; tempC?: number; instruction: string; lever?: Lever } {
   if (lever === 'grind') {
     const finer = /finer/i.test(move);
     return { grindSteps: finer ? -1 : 1, ratio: 0, lever, instruction: `Grind 1 step ${finer ? 'finer' : 'coarser'} than last time.` };
   }
-  if (lever === 'ratio') return { grindSteps: 0, ratio: -0.5, lever, instruction: 'Use slightly less water than last time.' };
+  if (lever === 'ratio') {
+    const more = /more water/i.test(move);
+    return { grindSteps: 0, ratio: more ? 0.5 : -0.5, lever, instruction: `Use slightly ${more ? 'more' : 'less'} water than last time.` };
+  }
+  if (lever === 'temp') return { grindSteps: 0, ratio: 0, tempC: -2, lever, instruction: 'Drop the water 2°C from last time.' };
   if (lever) return { grindSteps: 0, ratio: 0, lever, instruction: `${move.charAt(0).toUpperCase()}${move.slice(1)}.` };
   return { grindSteps: 0, ratio: 0, instruction: 'Keep the same approach as last time. It was on target.' };
 }
@@ -42,6 +46,7 @@ export function findCarryover(session: CarrySession, brews: SavedBrew[]): Learne
       instruction: change.instruction, lever: change.lever,
       grindSteps: clamp((last.offset?.grindSteps ?? 0) + change.grindSteps, 3),
       ratio: clamp((last.offset?.ratio ?? 0) + change.ratio, 1.5),
+      tempC: clamp((last.offset?.tempC ?? 0) + (change.tempC ?? 0), 4),
       cafe: last.cafe, lastGrindSteps: last.grindSteps,
     };
   }
@@ -54,14 +59,16 @@ export function findCarryover(session: CarrySession, brews: SavedBrew[]): Learne
   if (!similar) return null;
   const grindSteps = clamp(similar.offset?.grindSteps ?? 0, 3);
   const ratio = clamp(similar.offset?.ratio ?? 0, 1.5);
+  const tempC = clamp(similar.offset?.tempC ?? 0, 4);
   const moves = [
     grindSteps ? `grind ${Math.abs(grindSteps)} step${Math.abs(grindSteps) === 1 ? '' : 's'} ${grindSteps < 0 ? 'finer' : 'coarser'}` : '',
     ratio ? `use slightly ${ratio < 0 ? 'less' : 'more'} water` : '',
+    tempC ? `drop the water ${Math.abs(tempC)}°C` : '',
   ].filter(Boolean).join(' and ');
   return {
     scope: 'similar-coffee', source: similar.coffee, ts: similar.ts, cause: 'on target',
     instruction: moves ? `${moves.charAt(0).toUpperCase()}${moves.slice(1)}.` : 'Start with this plan as it stands.',
-    lever: grindSteps ? 'grind' : ratio ? 'ratio' : undefined, grindSteps, ratio,
+    lever: grindSteps ? 'grind' : ratio ? 'ratio' : tempC ? 'temp' : undefined, grindSteps, ratio, tempC,
   };
 }
 
