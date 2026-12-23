@@ -40,4 +40,6 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy brew-helper-site --project-name=brew-helper --branch=main --commit-dirty=true
+          # Run inside the site folder so Pages also picks up functions/ (CoffeeDB lookup).
+          workingDirectory: brew-helper-site
+          command: pages deploy . --project-name=brew-helper --branch=main --commit-dirty=true

@@ -1,4 +1,5 @@
 /** Brew Helper 2.0 — selects one context-specific brewing decision, never a recipe match. */
+import { bagAge } from '../learning/carryover';
 import type { DecisionRecommendation, EvidenceBundle, EvidenceLevel, Observation, Strategy } from '../contracts';
 
 type Candidate = DecisionRecommendation['next'] & { score: number };
@@ -29,6 +30,23 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
   const candidates: Candidate[] = [];
   const add = (c: Omit<Candidate, 'evidenceIds'>) => candidates.push({ ...c, evidenceIds: ids });
 
+  const hotter = observation.coffee.roastAgeDays === undefined ? 0 : bagAge(observation.coffee.roastAgeDays, roast).tempC;
+  if (observation.brewContext?.cafe) add({
+    score: 15, lever: 'ratio', decision: 'Brew the adapted café recipe once, then taste.',
+    why: 'Start from the cup you loved and change one thing only if it misses.',
+    expected: impacts('Close to the café cup'), tradeoffs: ['Your water and grinder differ from theirs.'],
+  });
+  const learned = observation.brewContext?.learned;
+  if (learned?.scope === 'same-coffee') add({
+    score: 20, lever: learned.lever ?? 'pour', decision: learned.instruction,
+    why: learned.cause === 'on target' ? 'Your last cup of this coffee matched the plan, so there is nothing to fix.'
+      : `Your last cup of this coffee pointed to ${learned.cause}. Change only this, then taste again.`,
+    expected: learned.lever === 'grind' ? (/finer/.test(learned.instruction) ? impacts('↑ Sweetness', '↓ Sourness') : impacts('↑ Clarity', '↓ Bitterness'))
+      : learned.lever === 'ratio' ? impacts('↑ Body', '↑ Strength')
+        : learned.lever === 'agitation' ? impacts('↑ Clarity', '↓ Dryness')
+          : learned.lever === 'water' ? impacts('↑ Liveliness') : impacts('Same cup again'),
+    tradeoffs: ['One change per brew, so the next cup tells you whether it worked.'],
+  });
   if (age(observation.coffee.roastAgeDays) <= 7) add({
     score: 9, lever: 'bloom', decision: 'Use a 3× dose bloom for 40–45 seconds.',
     why: 'Fresh coffee releases enough CO₂ to block even wetting unless the bloom finishes first.',
@@ -40,7 +58,7 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
     expected: impacts('↓ Bitterness', '↑ Clean finish'), tradeoffs: ['Less heat can reduce intensity.'],
   });
   if (roast.includes('light') && altitude >= 1700) add({
-    score: 10, lever: 'grind', decision: `Set ${target} and brew at 94°C.`,
+    score: 10, lever: 'grind', decision: `Set ${target} and brew at ${94 + hotter}°C.`,
     why: 'A dense light roast needs a concrete surface-area target before adding agitation or extra heat.',
     expected: impacts('↑ Sweetness', '↓ Sourness'), tradeoffs: ['Stop if drawdown runs past the plan.'],
   });
@@ -65,7 +83,7 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
     expected: impacts('↑ Sweetness', '↑ Body'), tradeoffs: ['Bitterness rises if drawdown slows sharply.'],
   });
   if (strategy.primary === 'acidity' || strategy.primary === 'floral') add({
-    score: 7, lever: 'temp', decision: 'Use 92°C and keep the slurry shallow.',
+    score: 7, lever: 'temp', decision: `Use ${92 + hotter}°C and keep the slurry shallow.`,
     why: 'Moderate heat and a low slurry protect the early aromatic and acid structure.',
     expected: impacts('↑ Acidity', '↑ Floral definition'), tradeoffs: ['Too little contact can leave the cup hollow.'],
   });

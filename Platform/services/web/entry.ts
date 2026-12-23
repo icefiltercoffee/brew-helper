@@ -10,6 +10,9 @@ import { createDiagnosisEngine } from '../../packages/diagnosis/diagnosis-engine
 import { createLearningEngine } from '../../packages/learning/learning-engine';
 import { coupleRadarValues } from '../../packages/strategy/radar-interpreter';
 import { createFeasibilityEngine } from '../../packages/feasibility/feasibility-engine';
+import { bagAge, findCarryover } from '../../packages/learning/carryover';
+import { cafeNotes, parseCafeRecipe } from '../../packages/recipe/cafe-adapter';
+import { rescue } from '../../packages/diagnosis/rescue';
 import type { Observation, Principle, RadarPriorities, EquipmentModel, BrewOutcome, Diagnosis } from '../../packages/contracts';
 
 const deps = composeEngineStatic(principlesData as unknown as Principle[]);
@@ -26,17 +29,18 @@ export interface BrowserRecommendationInput {
   intent: RadarPriorities;
   unknowns?: string[];
   fingerprint?: string;
+  brewContext?: Observation['brewContext'];
 }
 
 function buildObservation(input: BrowserRecommendationInput): Observation {
   return {
-    coffee: input.coffee, setup: input.setup ?? {}, intent: input.intent, unknowns: input.unknowns ?? [],
+    coffee: input.coffee, setup: input.setup ?? {}, intent: input.intent, unknowns: input.unknowns ?? [], brewContext: input.brewContext,
     fingerprint: input.fingerprint ?? `${input.coffee.origin ?? ''}-${input.coffee.process ?? ''}-${input.coffee.roastLevel ?? ''}`.toLowerCase(),
   };
 }
 
 (globalThis as any).BrewEngine = {
-  coupleRadarValues,
+  coupleRadarValues, bagAge, findCarryover, parseCafeRecipe, cafeNotes, rescue,
   assessFeasibility(input: BrowserRecommendationInput) {
     return feasibilityEngine.analyse(buildObservation(input));
   },

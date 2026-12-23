@@ -111,19 +111,18 @@ npx serve .
 python3 -m http.server 8000
 ```
 
-## CoffeeDB knowledge snapshot
+## CoffeeDB live lookup
 
-The dashboard includes a generated, attributed snapshot from the public
-CoffeeDB coffee index. It is used as engine context when a logged coffee
-matches indexed lots; it is not a user-facing lookup or a recipe library.
+When a coffee is logged, the page asks `/api/coffeedb/similar` (a Cloudflare
+Pages Function in `functions/`) for coffees sharing its tasting notes. They feed
+the engine's context and the "Similar flavour profiles" card. No copy of the
+catalogue is kept: CoffeeDB's terms (2 Dec 2026) forbid it. Answers are cached
+for up to 24 hours.
 
-Refresh the snapshot and regenerate the dashboard data with:
-
-```bash
-python3 build/import-coffeedb.py
-python3 build/sync-brew-data.py
-```
-
-The importer reads the public page only, records its retrieval timestamp, and
-does not require a credential. CoffeeDB remains the source; the checked-in
-snapshot is the runtime copy used by the static dashboard.
+- Secret: `COFFEEDB_KEY`, set in Cloudflare Pages → brew-helper → Settings →
+  Variables and Secrets. Without it the card says CoffeeDB is unavailable and
+  the plan still builds.
+- Photos: own Lume/farm photos first, then CoffeeDB's, and only for
+  recommended coffees. Never for the logged coffee or saved brews.
+- Credits are required: "Data by coffeeDB" on each record, "Powered by
+  coffeeDB" once in the footer, and the roaster named beside each photo.
