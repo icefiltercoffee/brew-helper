@@ -11,10 +11,11 @@ function check(label, condition) { total++; if (condition) pass++; console.log(`
 // ---- carry-over scope ----
 const now = { coffee: 'Kenya Handege', process: 'Washed', roast: 'Light', brewer: 'v60', grinder: 'Comandante C40', format: 'hot', flavours: ['Blackcurrant'] };
 const under = { cause: 'under-extraction', lever: 'grind', move: 'grind 1–2 steps finer' };
-const ok = { cause: 'on target' };
+const ok = { cause: 'good cup' };
 const brew = (o) => ({ ts: 1, ...now, diagnosis: under, ...o });
 check('same coffee continues with exactly one change', (() => { const c = findCarryover(now, [brew({ offset: { grindSteps: -1, ratio: 0 } })]); return c.scope === 'same-coffee' && c.grindSteps === -2 && c.ratio === 0; })());
-check('the latest cup wins', findCarryover(now, [brew({ ts: 1 }), brew({ ts: 2, diagnosis: ok })]).cause === 'on target');
+check('the latest cup wins', findCarryover(now, [brew({ ts: 1 }), brew({ ts: 2, diagnosis: ok })]).cause === 'good cup');
+check('older saved cups still carry over', findCarryover(now, [brew({ diagnosis: { cause: 'on target' } })]).grindSteps === 0);
 check('an unreflected brew teaches nothing', findCarryover(now, [brew({ diagnosis: undefined })]) === null);
 check('a new bag of the same coffee still continues', findCarryover({ ...now, beanId: 'b2' }, [brew({ beanId: 'b1' })]).scope === 'same-coffee');
 check('other gear never carries over', findCarryover(now, [brew({ grinder: 'Niche Zero' }), brew({ brewer: 'switch' }), brew({ format: 'iced' })]) === null);
@@ -36,7 +37,7 @@ check('same bag stage: the cup decides', finalGrind(-1, lesson({ diagnosis: coar
 check('cup and a newly fading bag cancel out loud', (() => { const g = finalGrind(-1, lesson({ diagnosis: coarser, grindSteps: 0 })); return g.text === 'Keep the same grind as last time.' && /cancel out/.test(g.why); })());
 check('cup and a newly fading bag add up', finalGrind(-1, lesson({ grindSteps: 0 })).text === 'Grind 2 steps finer than last time.');
 check('older saves without a total still work', finalGrind(-1, lesson({})).change === -1);
-check('on target and unchanged says nothing', finalGrind(0, lesson({ diagnosis: ok, grindSteps: 0 })).text === '');
+check('good cup and unchanged says nothing', finalGrind(0, lesson({ diagnosis: ok, grindSteps: 0 })).text === '');
 check('bag age alone is measured from the target', finalGrind(-1, null).text === 'Grind 1 step finer than the target.');
 
 // ---- café parser ----

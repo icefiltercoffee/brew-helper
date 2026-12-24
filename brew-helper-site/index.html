@@ -1398,6 +1398,7 @@ main{padding:var(--s7) 0 var(--s9)}
   }
 
   // packages/learning/carryover.ts
+  var isGoodCup = (cause) => cause === "good cup" || cause === "on target";
   var norm = (v) => String(v ?? "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
   var same = (a, b) => Boolean(norm(a)) && norm(a) === norm(b);
   var clamp3 = (n2, limit) => Math.max(-limit, Math.min(limit, n2));
@@ -1417,7 +1418,7 @@ main{padding:var(--s7) 0 var(--s9)}
     }
     if (lever === "temp") return { grindSteps: 0, ratio: 0, tempC: -2, lever, instruction: "Drop the water 2\xB0C from last time." };
     if (lever) return { grindSteps: 0, ratio: 0, lever, instruction: `${move.charAt(0).toUpperCase()}${move.slice(1)}.` };
-    return { grindSteps: 0, ratio: 0, instruction: "Keep the same approach as last time. It was on target." };
+    return { grindSteps: 0, ratio: 0, instruction: "Start from last time's settings." };
   }
   function findCarryover(session2, brews) {
     const usable = brews.filter((b) => b.diagnosis && sameGear(session2, b)).sort((a, b) => b.ts - a.ts);
@@ -1439,7 +1440,7 @@ main{padding:var(--s7) 0 var(--s9)}
       };
     }
     const overlap = (b) => (b.flavours ?? []).filter((f) => (session2.flavours ?? []).some((g) => same(f, g))).length + (same(b.origin, session2.origin) ? 0.5 : 0);
-    const similar = usable.filter((b) => b.diagnosis.cause === "on target" && same(session2.process, b.process) && same(session2.roast, b.roast)).sort((a, b) => overlap(b) - overlap(a) || b.ts - a.ts)[0];
+    const similar = usable.filter((b) => isGoodCup(b.diagnosis.cause) && same(session2.process, b.process) && same(session2.roast, b.roast)).sort((a, b) => overlap(b) - overlap(a) || b.ts - a.ts)[0];
     if (!similar) return null;
     const grindSteps = clamp3(similar.offset?.grindSteps ?? 0, 3);
     const ratio = clamp3(similar.offset?.ratio ?? 0, 1.5);
@@ -1453,7 +1454,7 @@ main{padding:var(--s7) 0 var(--s9)}
       scope: "similar-coffee",
       source: similar.coffee,
       ts: similar.ts,
-      cause: "on target",
+      cause: "good cup",
       instruction: moves ? `${moves.charAt(0).toUpperCase()}${moves.slice(1)}.` : "Start with this plan as it stands.",
       lever: grindSteps ? "grind" : ratio ? "ratio" : tempC ? "temp" : void 0,
       grindSteps,
@@ -1908,7 +1909,7 @@ main{padding:var(--s7) 0 var(--s9)}
       score: 15,
       lever: "ratio",
       decision: "Brew the adapted caf\xE9 recipe once, then taste.",
-      why: "Start from the cup you loved and change one thing only if it misses.",
+      why: "Start from the caf\xE9 cup and change one thing only if it misses.",
       expected: impacts("Close to the caf\xE9 cup"),
       tradeoffs: ["Your water and grinder differ from theirs."]
     });
@@ -1916,8 +1917,8 @@ main{padding:var(--s7) 0 var(--s9)}
       score: 20,
       lever: learned.lever ?? "pour",
       decision: learned.lever === "grind" && grind.text || learned.instruction,
-      why: learned.cause === "on target" ? "Your last cup of this coffee matched the plan, so there is nothing to fix." : `Your last cup of this coffee pointed to ${learned.cause}. Change only this, then taste again.`,
-      expected: learned.lever === "grind" ? grind.change < 0 ? impacts("\u2191 Sweetness", "\u2193 Sourness") : !grind.change ? impacts("Same cup again") : impacts("\u2191 Clarity", "\u2193 Bitterness") : learned.lever === "ratio" ? /more/.test(learned.instruction) ? impacts("\u2193 Strength", "\u2191 Flavour separation") : impacts("\u2191 Body", "\u2191 Strength") : learned.lever === "temp" ? impacts("\u2193 Ferment character", "\u2191 Clarity") : learned.lever === "agitation" ? impacts("\u2191 Clarity", "\u2193 Dryness") : learned.lever === "water" ? impacts("\u2191 Liveliness") : impacts("Same cup again"),
+      why: isGoodCup(learned.cause) ? "Your last cup of this coffee was a good one to build on." : `Your last cup of this coffee pointed to ${learned.cause}. Change only this, then taste again.`,
+      expected: learned.lever === "grind" ? grind.change < 0 ? impacts("\u2191 Sweetness", "\u2193 Sourness") : !grind.change ? impacts("Close to last time") : impacts("\u2191 Clarity", "\u2193 Bitterness") : learned.lever === "ratio" ? /more/.test(learned.instruction) ? impacts("\u2193 Strength", "\u2191 Flavour separation") : impacts("\u2191 Body", "\u2191 Strength") : learned.lever === "temp" ? impacts("\u2193 Ferment character", "\u2191 Clarity") : learned.lever === "agitation" ? impacts("\u2191 Clarity", "\u2193 Dryness") : learned.lever === "water" ? impacts("\u2191 Liveliness") : impacts("Close to last time"),
       tradeoffs: ["One change per brew, so the next cup tells you whether it worked."]
     });
     if (age(observation.coffee.roastAgeDays) <= 7) add({
@@ -2268,10 +2269,7 @@ main{padding:var(--s7) 0 var(--s9)}
         const loop = s.id;
         const praised = has2(notes, ...POSITIVE);
         const fault = has2(notes, "bitter", "harsh", "ashy", "astringent", "astringency", "dry", "drying", "muddy", "unclear", "silty", "sour", "sharp", "hollow", "empty", "thin", "salty", "short finish", "weak", "watery", "flat", "dull", "lifeless", "boozy", "fermenty", "too strong", "too intense", "too heavy");
-        if (outcome.liked) {
-          cause = "on target";
-          because = "this is the cup you wanted, so nothing changes.";
-        } else if (mixed || saidStalled) {
+        if (mixed || saidStalled) {
           cause = "uneven extraction / fines-heavy drawdown";
           because = mixed ? "the cup shows both early sourness and late dryness, so different parts of the bed are extracting at different rates." : "the bed stalled, which points to fines clogging the paper.";
           adjustments.push({ lever: "grind", move: "grind 1 step coarser", loopsTo: loop });
@@ -2323,10 +2321,10 @@ main{padding:var(--s7) 0 var(--s9)}
           cause = "not enough to go on";
           because = "nothing you wrote names a fault, and no slider was rated.";
         } else {
-          cause = "on target";
-          because = "the cup matched the plan \u2014 no correction needed. Lock this in.";
+          cause = "good cup";
+          because = /clarity|floral|acidity/i.test(s.primary) ? "to push it further, a little more water opens up the separation." : "to push it further, a little less water builds sweetness and body.";
         }
-        if (sensoryConfidence === "None" || sensoryConfidence === "Limited") {
+        if (cause !== "good cup" && (sensoryConfidence === "None" || sensoryConfidence === "Limited")) {
           if (adjustments.length > 1) adjustments.length = 1;
           because += sensoryConfidence === "None" ? " Treat this as provisional \u2014 your palate is not yet calibrated against the panel." : " Your palate tracks the panel loosely on this kind of cup, so this is a probe, not a verdict.";
         }
@@ -2346,8 +2344,8 @@ main{padding:var(--s7) 0 var(--s9)}
         if (grindAdj && (d.cause === "over-extraction" || d.cause.startsWith("unclear") || d.cause.startsWith("uneven extraction"))) {
           return { scope: "equipment", note: "Your setup ran a little fine for this \u2014 starting coarser next time.", data: { grindBias: "coarser" } };
         }
-        if (d.cause === "on target") {
-          return { scope: "user", note: "Logged as a cup you liked \u2014 this becomes reference for next time.", data: {} };
+        if (d.cause === "good cup") {
+          return { scope: "user", note: "Logged as a good cup. The next plan starts from it.", data: {} };
         }
         return { scope: "user", note: `Noted: ${d.cause}. One more brew will confirm the pattern before I adjust.`, data: {} };
       }
@@ -2880,7 +2878,7 @@ main{padding:var(--s7) 0 var(--s9)}
       <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap" id="debriefActions"><button class="btn btn-primary" id="diagnoseBtn">
         Diagnose this brew
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-      </button><button class="btn btn-ghost" id="lovedBtn">Loved it, lock it in</button></div>
+      </button></div>
 
       <!-- Diagnosis reveal -->
       <div class="diagnosis" id="diagnosis">
@@ -2888,8 +2886,6 @@ main{padding:var(--s7) 0 var(--s9)}
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap">
           <h3>The diagnosis</h3>
           <span class="cal-pill is-owner" id="sensoryStamp">Sensory confidence: owner reading, bias-corrected</span>
-          <span style="flex:1"></span>
-          <span class="loop-tag">loops back to radar ↑</span>
         </div>
         <p class="ai-quote" style="font-size:17px;margin:6px 0 16px">"That hollow middle is under-extraction — you're getting the bright top notes but not the sweetness underneath. Two small moves fix it."</p>
         <div>
@@ -3569,12 +3565,12 @@ function buildReplay(diagnosis){
   if(!BREW_TRACE.started) return 'No timer trace was recorded. The diagnosis uses your tasting result only, so the brew-path explanation is limited.';
   const completed=BREW_TRACE.steps.length, planned=BREW_TRACE.planned.length;
   const flagged=BREW_TRACE.rescue?` You flagged it draining too ${BREW_TRACE.rescue.problem} at ${fmt(BREW_TRACE.rescue.at)}.`:'';
-  const path=`Timer trace recorded ${completed}/${planned} planned stages.${flagged}`+(BREW_TRACE.finish?` It finished at ${fmt(BREW_TRACE.finish)}.`:'');
+  const path=`${completed} of ${planned} stages timed.${flagged}`+(BREW_TRACE.finish?` It finished at ${fmt(BREW_TRACE.finish)}.`:'');
 
-  if(diagnosis.cause==='under-extraction') return `${path}. The cup points to insufficient extraction before sweetness developed; repeat the same sequence with the stated finer-grind or heat change, not both.`;
-  if(diagnosis.cause==='over-extraction') return `${path}. The cup points to too much late-stage extraction; reduce the stated energy input before changing the pour structure.`;
-  if(diagnosis.cause.includes('agitation')) return `${path}. The cup points to fines movement during the brew; keep the same timings and reduce bed movement next time.`;
-  return `${path}. The observed cup matched the planned extraction target closely.`;
+  if(diagnosis.cause==='under-extraction') return `${path} The cup points to insufficient extraction before sweetness developed; repeat the same sequence with the stated finer-grind or heat change, not both.`;
+  if(diagnosis.cause==='over-extraction') return `${path} The cup points to too much late-stage extraction; reduce the stated energy input before changing the pour structure.`;
+  if(diagnosis.cause.includes('agitation')) return `${path} The cup points to fines movement during the brew; keep the same timings and reduce bed movement next time.`;
+  return path;
 }
 function grinderDialSetting(grinder,delicate=false){
   const name=String(grinder||'').toLowerCase();
@@ -3911,9 +3907,8 @@ let CURRENT_TASTER='joseph';
 
 /* ---------- Platform diagnosis reveal ---------- */
 let DEBRIEF_SAVED=false;
-$('#lovedBtn').addEventListener('click',()=>runDebrief(true));
-$('#diagnoseBtn').addEventListener('click',()=>runDebrief(false));
-async function runDebrief(liked){
+$('#diagnoseBtn').addEventListener('click',runDebrief);
+async function runDebrief(){
   const d=$('#diagnosis'), btn=$('#diagnoseBtn');
   const idle=()=>{btn.disabled=false;btn.textContent='Diagnose this brew';};
   btn.innerHTML='<span class="reasoning"><span class="orb"></span> Reading your notes…</span>';
@@ -3928,18 +3923,20 @@ async function runDebrief(liked){
   const notes=cupNotes ? [cupNotes] : [];
   const win=PLAN_FINISH(), execution=BREW_TRACE.finish?{drawdownSeconds:BREW_TRACE.finish,targetSeconds:win?win[1]:undefined}:undefined;
   // Without a stated window (iced, AeroPress) drain time is recorded but not judged.
-  const diagnosis=window.BrewEngine.diagnose(observed,notes,win?execution:undefined,{liked,rated:Object.keys(reflection).length>0});
+  const diagnosis=window.BrewEngine.diagnose(observed,notes,win?execution:undefined,{rated:Object.keys(reflection).length>0});
   if(diagnosis.cause==='not enough to go on'){
-    idle();toast('Name one fault, rate a slider, or tap Loved it');$('#tasteNotes').focus();return;
+    idle();toast('Write a word or two about the cup first');$('#tasteNotes').focus();return;
   }
   const t=TASTERS[CURRENT_TASTER]||TASTERS.joseph;
-  const adjustments=(diagnosis.adjustments||[]).map(a=>`<div class="check"><span class="box">✓</span><div><div class="ct">${htmlEsc(a.move)}</div><div class="cd">Lever: ${htmlEsc(a.lever)} · loops back to the extraction strategy.</div></div></div>`).join('');
+  const adjustments=(diagnosis.adjustments||[]).map(a=>`<div class="check"><span class="box">✓</span><div><div class="ct">${htmlEsc(a.move)}</div></div></div>`).join('');
   const replay=buildReplay(diagnosis);
-  d.innerHTML=`<hr class="divider"><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap"><h3>The diagnosis</h3><span class="cal-pill ${t.role==='calibrator'?'is-panel':'is-owner'}">Sensory confidence: ${htmlEsc(diagnosis.sensoryConfidence||'Limited')} · ${htmlEsc(t.name)}</span><span style="flex:1"></span><span class="loop-tag">platform loop ↑</span></div><p class="ai-quote" style="font-size:17px;margin:6px 0 16px">${htmlEsc(diagnosis.cause)} — ${htmlEsc(diagnosis.because)}</p><details class="decision-detail"><summary>Brew replay</summary><p class="support" style="margin:10px 0 0">${htmlEsc(replay)}</p></details>${adjustments||'<p class="support">Your next plan for this coffee starts from here.</p>'}<div style="margin-top:18px"><button class="btn btn-ghost" id="applyBtn">${liked?'Saved':'Apply to next brew'}</button></div>`;
+  d.innerHTML=`<hr class="divider"><div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap"><h3>The diagnosis</h3><span class="cal-pill ${t.role==='calibrator'?'is-panel':'is-owner'}">Sensory confidence: ${htmlEsc(diagnosis.sensoryConfidence||'Limited')} · ${htmlEsc(t.name)}</span></div><p class="ai-quote" style="font-size:17px;margin:6px 0 16px">${htmlEsc(diagnosis.cause)} — ${htmlEsc(diagnosis.because)}</p><details class="decision-detail"><summary>Brew replay</summary><p class="support" style="margin:10px 0 0">${htmlEsc(replay)}</p></details>${adjustments}<div style="margin-top:18px"><button class="btn btn-ghost" id="applyBtn">See the next plan</button></div>`;
   d.classList.add('show');$('#debriefActions').style.display='none';d.scrollIntoView({behavior:'smooth',block:'center'});
   const apply=$('#applyBtn');
-  if(liked){apply.disabled=true;attachReflection(diagnosis);DEBRIEF_SAVED=true;SESSION.skipLesson=false;persistFeedback(diagnosis);await refreshPlatformRecommendation();toast('Locked in as your reference for this coffee');return;}
-  if(apply) apply.addEventListener('click',async()=>{apply.disabled=true;attachReflection(diagnosis);DEBRIEF_SAVED=true;SESSION.skipLesson=false;persistFeedback(diagnosis);await refreshPlatformRecommendation();toast('Equipment signal saved locally; calibration changes only after a consistent pattern.');document.getElementById('radar-sec').scrollIntoView({behavior:'smooth'});});
+  apply.addEventListener('click',()=>$('#recipeDetail').scrollIntoView({behavior:'smooth',block:'start'}));
+  // Saves by itself: one less button between tasting and the next brew.
+  attachReflection(diagnosis);DEBRIEF_SAVED=true;SESSION.skipLesson=false;persistFeedback(diagnosis);
+  await refreshPlatformRecommendation();toast('Saved. Your next plan is updated');
 }
 
 /* ---------- Toasts ---------- */
@@ -4279,6 +4276,16 @@ function refreshProtocol(){
   renderProtocol({...PROTO_CTX,brewer:(document.querySelector('[data-f="brewer"]')||{}).value||''});
 }
 (function(){const b=document.querySelector('[data-f="brewer"]');if(b)b.addEventListener('change',refreshProtocol);})();
+/* Gear rarely changes between brews, so the last setup you picked comes back. */
+(function(){
+  const gear=['brewer','grinder'].map(f=>document.querySelector(`[data-f="${f}"]`)).filter(Boolean);
+  let saved={};try{saved=JSON.parse(localStorage.getItem('bh_gear'))||{};}catch(e){}
+  gear.forEach(el=>{
+    if(!el.value&&saved[el.dataset.f]) el.value=saved[el.dataset.f];
+    el.addEventListener('change',()=>{try{localStorage.setItem('bh_gear',JSON.stringify(Object.fromEntries(gear.map(g=>[g.dataset.f,g.value]))));}catch(e){}});
+  });
+  refreshProtocol();
+})();
 
 /* ============================================================================
    BREW MEMORY (M4) — durable browser-local history. Saved brews and their
@@ -4556,7 +4563,10 @@ function renderHistory(){
       return `<div class="item">${historyThumb(`${meta.title} ${b.coffee||''} ${b.origin||''}`,meta.imageUrl)}<div><div class="it-t">${htmlEsc(meta.title)}</div><div class="it-s">${when} · ${b.recipeName||'—'}${refl}${drained}</div></div></div>`;
     }).join('');
 }
-$('#saveRecipe').addEventListener('click',function(){logBrew();const o=this.textContent;this.textContent='Saved ✓';toast('Brew saved to this browser — see "Your previous brews" below.');setTimeout(()=>{this.textContent=o;},1600);});
+$('#saveRecipe').addEventListener('click',function(){
+  // A double tap is one brew, not two.
+  const prev=loadBrews().pop();if(!(prev&&prev.fingerprint===coffeeFingerprint()&&!prev.reflection&&Date.now()-prev.ts<120000)) logBrew();
+  const o=this.textContent;this.textContent='Saved ✓';toast('Brew saved to this browser — see "Your previous brews" below.');setTimeout(()=>{this.textContent=o;},1600);});
 $('#applyBtn').addEventListener('click',()=>{attachReflection();toast('Reflection saved · adjustments queued for next brew');document.getElementById('radar-sec').scrollIntoView({behavior:'smooth'});});
 $$('button').forEach(b=>{ if(/^\s*log this brew\s*$/i.test(b.textContent)) b.addEventListener('click',()=>{logBrew();toast('Brew logged to this browser');}); });
 

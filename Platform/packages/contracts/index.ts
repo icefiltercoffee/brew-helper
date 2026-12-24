@@ -276,8 +276,6 @@ export interface BrewOutcome {
   taster?: TasterId;              // who tasted it (defaults to owner)
   descriptors?: string[];         // free-form flavour terms, pre-translation
   panel?: TastingRecord[];        // present when a calibrator tasted the same cup
-  /** The brewer said this is the cup they wanted. Liking is judged separately from describing. */
-  liked?: boolean;
   /** Whether any intensity was actually rated. False means `observed` is only the prediction. */
   rated?: boolean;
   execution?: {

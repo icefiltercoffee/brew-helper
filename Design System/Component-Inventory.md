@@ -74,7 +74,7 @@ Anchors (per Visual Principles): **Bean Card**, **Extraction Radar**, **Recipe C
 
 ### 7. Feedback Card *(Brew Debrief)*
 - **Responsibility:** Capture structured sensory observations — **no stars, no scores.**
-- **Unrated sliders** show a dashed knob and "Not rated", and are left out of the diagnosis. **Loved it, lock it in** saves the cup as the reference.
+- **Unrated sliders** show a dashed knob and "Not rated", and are left out of the diagnosis. The debrief has one button and saves by itself.
 - **Anatomy:** prompt ("How did it taste?") · sensory sliders (Sweetness, Body, Acidity, …) · free notes/observations.
 - **States:** empty · in-progress · submitted (locks, hands off to Diagnosis).
 - **Used in:** Reflection section, re-tasting a past brew.

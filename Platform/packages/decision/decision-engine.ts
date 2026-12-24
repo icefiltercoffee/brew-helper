@@ -1,5 +1,5 @@
 /** Brew Helper 2.0 — selects one context-specific brewing decision, never a recipe match. */
-import { bagAge, finalGrind } from '../learning/carryover';
+import { bagAge, finalGrind, isGoodCup } from '../learning/carryover';
 import type { DecisionRecommendation, EvidenceBundle, EvidenceLevel, Observation, Strategy } from '../contracts';
 
 type Candidate = DecisionRecommendation['next'] & { score: number };
@@ -39,18 +39,18 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
   const hotter = aged?.tempC ?? 0;
   if (observation.brewContext?.cafe) add({
     score: 15, lever: 'ratio', decision: 'Brew the adapted café recipe once, then taste.',
-    why: 'Start from the cup you loved and change one thing only if it misses.',
+    why: 'Start from the café cup and change one thing only if it misses.',
     expected: impacts('Close to the café cup'), tradeoffs: ['Your water and grinder differ from theirs.'],
   });
   if (learned?.scope === 'same-coffee') add({
     score: 20, lever: learned.lever ?? 'pour', decision: (learned.lever === 'grind' && grind.text) || learned.instruction,
-    why: learned.cause === 'on target' ? 'Your last cup of this coffee matched the plan, so there is nothing to fix.'
+    why: isGoodCup(learned.cause) ? 'Your last cup of this coffee was a good one to build on.'
       : `Your last cup of this coffee pointed to ${learned.cause}. Change only this, then taste again.`,
-    expected: learned.lever === 'grind' ? (grind.change < 0 ? impacts('↑ Sweetness', '↓ Sourness') : !grind.change ? impacts('Same cup again') : impacts('↑ Clarity', '↓ Bitterness'))
+    expected: learned.lever === 'grind' ? (grind.change < 0 ? impacts('↑ Sweetness', '↓ Sourness') : !grind.change ? impacts('Close to last time') : impacts('↑ Clarity', '↓ Bitterness'))
       : learned.lever === 'ratio' ? (/more/.test(learned.instruction) ? impacts('↓ Strength', '↑ Flavour separation') : impacts('↑ Body', '↑ Strength'))
         : learned.lever === 'temp' ? impacts('↓ Ferment character', '↑ Clarity')
         : learned.lever === 'agitation' ? impacts('↑ Clarity', '↓ Dryness')
-          : learned.lever === 'water' ? impacts('↑ Liveliness') : impacts('Same cup again'),
+          : learned.lever === 'water' ? impacts('↑ Liveliness') : impacts('Close to last time'),
     tradeoffs: ['One change per brew, so the next cup tells you whether it worked.'],
   });
   if (age(observation.coffee.roastAgeDays) <= 7) add({

@@ -36,9 +36,9 @@
 - Until durable M4 storage exists, the UI calls this a session adjustment, not saved history.
 - Community and Library surface durable history only after it is actually persisted.
 - **Same coffee:** a debriefed cup on the same confirmed brewer, grinder and hot/iced format sets the next plan's starting point, with one change to try.
-- **Similar coffee (approved by Joseph, 2026-12):** a lesson may transfer only when process, roast level, brewer and grinder all match and that cup was on target. It adjusts the new plan, never copies the old recipe, and names the brew it came from. The brewer can always start fresh.
+- **Similar coffee (approved by Joseph, 2026-12):** a lesson may transfer only when process, roast level, brewer and grinder all match and that cup was good. It adjusts the new plan, never copies the old recipe, and names the brew it came from. The brewer can always start fresh.
 - **One grind instruction:** when a past cup and bag age both move the grind, the plan shows only the combined move. In diagnosis, the words a brewer writes outrank the sliders.
-- **Liking is separate from describing.** "Loved it" locks the plan whatever the notes say. A slider counts only once moved, and with no fault, rating or verdict the coach asks instead of guessing.
+- **No perfect recipe (Joseph, 2026-12).** The app never locks a recipe or calls one finished. A good cup is a starting point with one optional idea. Debriefs save by themselves. A slider counts only once moved, and with no fault or rating the coach asks instead of guessing.
 - **Drain time is evidence.** The timer runs until the brewer taps Drained. That time is judged only against a plan that states a window.
 - **Bag age:** a saved roast date keeps roast age current. After day 21 the plan runs slightly hotter (not for dark roasts) and one grind step finer. The size of that nudge is a judgement drawn from the model's "a touch hotter, a touch finer".
 - **Café cup:** strength, water temperature and pour rhythm may carry over. Grinder settings and timing never do, and the science gate still applies.

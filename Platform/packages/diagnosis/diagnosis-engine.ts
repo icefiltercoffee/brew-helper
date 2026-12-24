@@ -57,10 +57,7 @@ export function createDiagnosisEngine(): DiagnosisEngine {
       const praised = has(notes, ...POSITIVE);
       const fault = has(notes, 'bitter', 'harsh', 'ashy', 'astringent', 'astringency', 'dry', 'drying', 'muddy', 'unclear', 'silty', 'sour', 'sharp', 'hollow', 'empty', 'thin', 'salty', 'short finish', 'weak', 'watery', 'flat', 'dull', 'lifeless', 'boozy', 'fermenty', 'too strong', 'too intense', 'too heavy');
 
-      if (outcome.liked) {
-        cause = 'on target';
-        because = 'this is the cup you wanted, so nothing changes.';
-      } else if (mixed || saidStalled) {
+      if (mixed || saidStalled) {
         cause = 'uneven extraction / fines-heavy drawdown';
         because = mixed ? 'the cup shows both early sourness and late dryness, so different parts of the bed are extracting at different rates.'
           : 'the bed stalled, which points to fines clogging the paper.';
@@ -116,12 +113,15 @@ export function createDiagnosisEngine(): DiagnosisEngine {
         cause = 'not enough to go on';
         because = 'nothing you wrote names a fault, and no slider was rated.';
       } else {
-        cause = 'on target';
-        because = 'the cup matched the plan — no correction needed. Lock this in.';
+        // No recipe is finished. Offer one direction and leave the choice to the brewer (PRN-0010).
+        cause = 'good cup';
+        because = /clarity|floral|acidity/i.test(s.primary)
+          ? 'to push it further, a little more water opens up the separation.'
+          : 'to push it further, a little less water builds sweetness and body.';
       }
 
       // An uncalibrated or poorly-tracking palate must not produce a confident lever call.
-      if (sensoryConfidence === 'None' || sensoryConfidence === 'Limited') {
+      if (cause !== 'good cup' && (sensoryConfidence === 'None' || sensoryConfidence === 'Limited')) {
         if (adjustments.length > 1) adjustments.length = 1;   // one lever only when the read is shaky
         because += sensoryConfidence === 'None'
           ? ' Treat this as provisional — your palate is not yet calibrated against the panel.'

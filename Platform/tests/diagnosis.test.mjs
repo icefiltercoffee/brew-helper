@@ -30,14 +30,14 @@ const lowClarity = { ...expected, clarity: .4 };
 const say = (note, observed = lowClarity) => dia.diagnose(expected, { recipeRef: 's1', observed, notes: [note] }, strat);
 check('sour and hollow beats a low clarity slider', /finer/.test(say('sour and hollow').adjustments[0].move));
 check('sliders still decide when the words name no fault', say('nice cup').cause.startsWith('unclear'));
-check('"not bitter" is not a complaint', say('sweet, not bitter', expected).cause === 'on target' && say('not too sour', expected).cause === 'on target');
+check('"not bitter" is not a complaint', say('sweet, not bitter', expected).cause === 'good cup' && say('not too sour', expected).cause === 'good cup');
 check('a negated fault does not hide a real one', say('not bitter but sour', expected).cause === 'under-extraction');
 
 // 2d. Untouched sliders, liking, strength and drain time.
 const read = (note, o = {}) => dia.diagnose(expected, { recipeRef: 's1', observed: expected, notes: note ? [note] : [], rated: false, ...o }, strat);
 const move = (r) => r.adjustments[0]?.move ?? '';
-check('a praised cup is left alone', read('delicious, sweet and juicy').cause === 'on target');
-check('liking the cup outranks everything', read('a little bitter', { liked: true, execution: { drawdownSeconds: 260, targetSeconds: 180 } }).adjustments.length === 0);
+check('a praised cup is not given a fault', read('delicious, sweet and juicy').cause === 'good cup');
+check('a good cup offers one idea and never locks', (() => { const r = read('juicy'); return r.adjustments.length === 0 && /more water|less water/.test(r.because) && !/lock|perfect|nothing/i.test(r.because); })());
 check('no evidence means no advice', read('').cause === 'not enough to go on' && read('jasmine and peach').adjustments.length === 0);
 check('flavour names are not faults', ['something floral', 'sour cherry', 'bittersweet chocolate', 'dried apricot'].every((n) => read(n).adjustments.length === 0));
 check('too strong adds water and leaves the grind', /more water/.test(move(read('too strong'))));

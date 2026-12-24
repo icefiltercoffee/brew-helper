@@ -49,7 +49,7 @@ function buildObservation(input: BrowserRecommendationInput): Observation {
     session.last = r;
     return r;
   },
-  diagnose(observed: RadarPriorities, notes: string[], execution?: BrewOutcome['execution'], reading: Pick<BrewOutcome, 'liked' | 'rated'> = {}): Diagnosis | null {
+  diagnose(observed: RadarPriorities, notes: string[], execution?: BrewOutcome['execution'], reading: Pick<BrewOutcome, 'rated'> = {}): Diagnosis | null {
     if (!session.last) return null;
     const outcome: BrewOutcome = { recipeRef: session.last.strategy.id, observed, notes, execution, ...reading };
     return diagnosisEngine.diagnose(session.last.recipe.predictedCup, outcome, session.last.strategy);
