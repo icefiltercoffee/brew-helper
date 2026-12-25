@@ -160,8 +160,10 @@ export interface Recipe {
   predictedCup: RadarPriorities;
   scienceFlags: ScienceFlag[];
   optimisation?: OptimisationRecord;
-  /** Grind steps on top of the grind label, from bag age and saved brews (negative = finer). */
+  /** Grind steps on top of the grind label, from the cup asked for, bag age and saved brews (negative = finer). */
   grindSteps?: number;
+  /** The part of grindSteps that comes from the cup asked for. */
+  cupGrindSteps?: number;
   /** Internal Stage 1 trace for learning and regression checks; never rendered by the dashboard. */
   feasibility?: FeasibilityResult;
 }

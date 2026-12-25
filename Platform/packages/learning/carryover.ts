@@ -88,24 +88,26 @@ export function bagAge(days: number, roast = ''): { stage: string; tempC: number
 const steps = (n: number) => `${Math.abs(n)} step${Math.abs(n) === 1 ? '' : 's'} ${n < 0 ? 'finer' : 'coarser'}`;
 
 /**
- * The one grind instruction a plan may show. Saved brews and bag age can both move the
+ * The one grind instruction a plan may show. Saved brews, bag age and the cup asked for can all move the
  * grind, so they are added up here and never shown as separate, competing moves.
  * `text` is empty when nothing moved. `change` is measured from last time, or from the target.
  */
-export function finalGrind(ageSteps: number, learned?: LearnedAdjustment | null): { total: number; change: number; text: string; why: string } {
-  const total = ageSteps + (learned?.grindSteps ?? 0);
+export function finalGrind(ageSteps: number, learned?: LearnedAdjustment | null, cupSteps = 0): { total: number; change: number; text: string; why: string } {
+  const total = ageSteps + cupSteps + (learned?.grindSteps ?? 0);
   if (learned?.scope !== 'same-coffee') {
-    const why = [learned?.grindSteps ? `${steps(learned.grindSteps)} from ${learned.source}` : '', ageSteps ? `${steps(ageSteps)} for the older bag` : ''].filter(Boolean);
+    const why = [learned?.grindSteps ? `${steps(learned.grindSteps)} from ${learned.source}` : '', ageSteps ? `${steps(ageSteps)} for the older bag` : '', cupSteps ? `${steps(cupSteps)} for the cup you want` : ''].filter(Boolean);
     if (!total) return { total, change: 0, text: '', why: '' };
     return { total, change: total, text: `Grind ${steps(total)} than the target.`, why: why.length > 1 ? `Adds up ${why.join(' and ')}.` : `That is ${why[0]}.` };
   }
   const asked = learned.lever === 'grind' ? (/finer/i.test(learned.instruction) ? -1 : 1) : 0;
   // Older records did not store the total; assume the bag was in the same stage then.
-  const change = total - (learned.lastGrindSteps ?? learned.grindSteps - asked + ageSteps);
+  const change = total - (learned.lastGrindSteps ?? learned.grindSteps - asked + ageSteps + cupSteps);
+  // Whatever the last cup did not ask for came from the bag ageing, a different cup target, or both.
   const aged = change - asked;
+  const cause = aged === ageSteps || (!cupSteps && ageSteps) ? 'bag\u2019s age' : ageSteps ? 'bag\u2019s age and the cup you want' : 'cup you want';
   if (!change && !asked) return { total, change, text: '', why: '' };
   const text = change ? `Grind ${steps(change)} than last time.` : 'Keep the same grind as last time.';
-  const why = asked && aged ? `Your last cup asked for ${steps(asked)} and the bag\u2019s age for ${steps(aged)}${change ? ". This is both added up" : ". They cancel out"}.`
-    : asked ? `Your last cup pointed to ${learned.cause}.` : 'The bag is older than last time.';
+  const why = asked && aged ? `Your last cup asked for ${steps(asked)} and the ${cause} for ${steps(aged)}${change ? ". This is both added up" : ". They cancel out"}.`
+    : asked ? `Your last cup pointed to ${learned.cause}.` : cause === 'bag\u2019s age' ? 'The bag is older than last time.' : `This follows the ${cause}.`;
   return { total, change, text, why };
 }

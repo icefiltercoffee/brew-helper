@@ -4,6 +4,7 @@
  * Reads roast level (obs) to set temperature sensibly. Uses the strategy's methodHint if present.
  */
 import { bagAge, finalGrind } from '../learning/carryover';
+import { cupTarget } from './cup-target';
 import type { RecipeGen, Strategy, EquipmentModel, Observation, Recipe, RecipeParam, RecipeStep, RadarPriorities, EvidenceLevel, Lever, SensoryGapItem, FeasibilityResult } from '../contracts';
 
 const GRIND_ORDER = ['extra fine', 'fine', 'medium-fine', 'medium', 'medium-coarse', 'coarse'];
@@ -131,12 +132,12 @@ export function createRecipeGenerator(): RecipeGen {
       if (under) { objective = 'correct likely under-extraction or unevenness'; grindDirection = 'finer'; grindSteps = 1; }
       else if (over) { objective = 'correct likely over-extraction or unevenness'; grindDirection = 'coarser'; grindSteps = 1; }
       else if (s.primary !== 'balance' && sensoryGap[biggest].priority !== 'low') {
-        if (biggest === 'sweetness' || biggest === 'body') grindDirection = 'finer';
-        if (biggest === 'clarity' && sensoryGap.clarity.gap > 0 && estimated.profile.body >= .45) grindDirection = 'coarser';
+        if (biggest === 'clarity' && s.primary === 'clarity' && sensoryGap.clarity.gap > 0 && estimated.profile.body >= .45) grindDirection = 'coarser';
         if (grindDirection !== 'unchanged') grindSteps = Math.min(2, sensoryGap[biggest].priority === 'high' && confidenceRank[estimated.confidence] >= 2 ? 2 : 1);
-        if (biggest === 'floral' || biggest === 'acidity') supporting = { name: 'temp', value: `${Math.max(88, temp - Math.min(2, sensoryGap[biggest].priority === 'high' ? 2 : 1))}°C`, lever: 'temp', reason: 'protect early aromatics while holding the rest stable' };
-        if (biggest === 'body' && sensoryGap.body.gap > 0) supporting = { name: 'ratio', value: '1:15.5', lever: 'ratio', reason: 'increase concentration and texture while keeping sweetness and extraction depth protected; stop if the bed turns muddy or clogs' };
       }
+
+      const cup = under || over ? null : cupTarget(s, obs);
+      if (cup) supporting = { name: 'ratio', value: `1:${cup.ratio}`, lever: 'ratio', reason: cup.because };
 
       const materialChanges: string[] = [];
       if (grindDirection !== 'unchanged') {
@@ -149,19 +150,6 @@ export function createRecipeGenerator(): RecipeGen {
         const p = params.find((x) => x.name === supporting!.name);
         if (p) { p.value = supporting.value; p.because = supporting.reason; materialChanges.push(`${supporting.name}: ${supporting.value}`); }
         else params.push(param(supporting.name, supporting.value, supporting.reason, s, supporting.lever));
-      }
-
-      // Body is best tested through concentration first. Do not stack a grind
-      // move on the same preference when one bounded ratio change is diagnostic.
-      if (!under && !over && biggest === 'body' && supporting?.name === 'ratio') {
-        const grindParam = params.find((p) => p.name === 'grind')!;
-        const grindBase = baselineParams.find((p) => p.name === 'grind')!;
-        grindParam.value = grindBase.value;
-        grindParam.because = grindBase.because;
-        grindDirection = 'unchanged';
-        grindSteps = 0;
-        const grindChange = materialChanges.findIndex((x) => /^Grind /i.test(x));
-        if (grindChange >= 0) materialChanges.splice(grindChange, 1);
       }
 
       const predictedCup = { ...estimated.profile };
@@ -200,12 +188,12 @@ export function createRecipeGenerator(): RecipeGen {
       }
       if (learned?.tempC) setParam('temp', `${read('temp', /(\d+(?:\.\d+)?)/) + learned.tempC}°C`, `learned from ${learned.source}`);
       if (learned?.ratio) setParam('ratio', `1:${+(read('ratio', /:(\d+(?:\.\d+)?)/) + learned.ratio).toFixed(1)}`, `learned from ${learned.source}`);
-      const contextGrindSteps = finalGrind(age?.grindSteps ?? 0, learned).total;
+      const contextGrindSteps = finalGrind(age?.grindSteps ?? 0, learned, cup?.grindSteps).total;
 
       const dose = Number(params.find((p) => p.name === 'dose')?.value.match(/[\d.]+/)?.[0] ?? 15);
       const ratio = Number(params.find((p) => p.name === 'ratio')?.value.match(/:(\d+(?:\.\d+)?)/)?.[1] ?? 16.5);
       const water = roundPour(cafe?.dose && cafe.water && !learned?.ratio ? cafe.water : dose * ratio);
-      return { strategyRef: s.id, params, steps: executableSteps(obs?.setup.brewer, dose, water, s), predictedCup, scienceFlags: [], grindSteps: contextGrindSteps, feasibility, optimisation: {
+      return { strategyRef: s.id, params, steps: executableSteps(obs?.setup.brewer, dose, water, s), predictedCup, scienceFlags: [], grindSteps: contextGrindSteps, cupGrindSteps: cup?.grindSteps ?? 0, feasibility, optimisation: {
         baselineRecipe: baselineParams.map((p) => ({ ...p })), estimatedCurrentProfile: estimated, sensoryGap,
         primaryObjective: objective, materialChanges, tradeoffs: s.tradeoffs,
         confidence: decisionConfidence,

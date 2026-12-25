@@ -93,9 +93,9 @@ export function createDiagnosisEngine(): DiagnosisEngine {
         because = 'it is concentrated, not over-extracted, so dilute it and leave the grind alone.';
         adjustments.push({ lever: 'ratio', move: 'open the ratio (a little more water)', loopsTo: loop });
       } else if (has(notes, 'boozy', 'fermenty')) {
-        cause = 'volatile ferment notes pushed too hard';
-        because = 'heat lifts the ferment character on this kind of lot before it adds sweetness.';
-        adjustments.push({ lever: 'temp', move: 'drop the water 2°C', loopsTo: loop });
+        cause = 'ferment notes too concentrated';
+        because = 'fermented flavour rises with strength, so a little more water softens it.';
+        adjustments.push({ lever: 'ratio', move: 'open the ratio (a little more water)', loopsTo: loop });
       } else if (has(notes, 'flat', 'dull', 'lifeless')) {
         cause = 'muted (water or stale coffee)';
         because = 'flatness usually points to over-buffered water or aged coffee, not technique.';

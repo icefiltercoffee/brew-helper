@@ -173,7 +173,7 @@ Powers Stage 6. Read the *cup*, name the *mechanism*, prescribe the **smallest**
 | **Too strong, but not bitter** | high strength, extraction ok | higher ratio (more water); leave the grind |
 | **Sour, and drained well past the plan's window** | clogged or channelled bed, not a coarse grind | grind coarser; finer would slow it further |
 | **Good cup, no fault** | none | start the next brew from it; offer one optional direction, never lock it |
-| **Boozy / fermenty (naturals)** | too hot / uneven on a volatile lot | ↓ temp; gentler, even pours |
+| **Boozy / fermenty (naturals)** | ferment notes too concentrated, or an uneven bed | a little more water; gentler, even pours |
 
 **One change at a time.** Two simultaneous adjustments make the next brew uninterpretable — the mentor moves the single highest-leverage lever and re-reads.
 
@@ -203,7 +203,21 @@ Active principles distilled from ingested sources and reviewed by Joseph. These 
 | **PRN-0010** | Brew ratio trades concentration for clarity: ~1:15 builds sweetness/body; ~1:17 increases separation | ratio | 0.60 |
 | **PRN-0011** | A large bloom (3–4× dose) degasses fresh/light roasts for a more uniform extraction | bloom | 0.62 |
 
-*Held as candidates (need more evidence): PRN-0006 (finish flush), PRN-0007/0008 (dual-temperature), PRN-0012 (external bloom), PRN-0013 (pour geometry).*
+*Held as candidates (need more evidence): PRN-0006 (finish flush), PRN-0007/0008 (dual-temperature), PRN-0012 (external bloom), PRN-0013 (pour geometry), PRN-0014 (pulse timing), PRN-0015 to PRN-0019 (strength, extraction and heat).*
+
+### How the cup asked for sets the plan (Joseph, 2026-12)
+
+| Cup | Ratio | Grind | From |
+|---|---|---|---|
+| Sweetness | 1:15 | unchanged | PRN-0010 and Joseph's experience; depends on the coffee |
+| Body | 1:15 | unchanged | PRN-0010, PRN-0017 |
+| Acidity | 1:15.5 | 1 step coarser | PRN-0016 |
+| Clarity, floral | 1:17 | unchanged | PRN-0010, PRN-0018 |
+| Balanced, juiciness | 1:16.5 | unchanged | baseline |
+
+Roast and bag age set water temperature. The cup asked for does not (PRN-0015).
+
+**Open conflict:** PRN-0005 and PRN-0009 still recommend cooler water for florals and sweetness. They stay active until Joseph changes them.
 
 ---
 

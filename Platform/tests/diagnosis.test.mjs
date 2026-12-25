@@ -41,7 +41,7 @@ check('a good cup offers one idea and never locks', (() => { const r = read('jui
 check('no evidence means no advice', read('').cause === 'not enough to go on' && read('jasmine and peach').adjustments.length === 0);
 check('flavour names are not faults', ['something floral', 'sour cherry', 'bittersweet chocolate', 'dried apricot'].every((n) => read(n).adjustments.length === 0));
 check('too strong adds water and leaves the grind', /more water/.test(move(read('too strong'))));
-check('boozy drops heat', /drop the water/.test(move(read('boozy natural'))));
+check('boozy opens the ratio and leaves heat alone', /more water/.test(move(read('boozy natural'))));
 check('sour with a normal drain goes finer', /finer/.test(move(read('sour', { execution: { drawdownSeconds: 170, targetSeconds: 180 } }))));
 check('sour with a slow drain goes coarser', /coarser/.test(move(read('sour', { execution: { drawdownSeconds: 230, targetSeconds: 180 } }))));
 check('a long multi-pour plan is not called slow', /finer/.test(move(read('sour', { execution: { drawdownSeconds: 230, targetSeconds: 215 } }))));
