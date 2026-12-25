@@ -114,7 +114,7 @@ export async function recommend(o: Observation, deps: EngineDeps, ctx?: { equipm
     evidenceSummary: bundle.narrative,
     tradeoffs: strategy.tradeoffs.length ? `Intentionally giving up: ${strategy.tradeoffs.join('; ')}.` : 'No major trade-off here.',
     expectedCup: `Expect a ${t.hi1}, ${t.hi2} cup — lighter on ${t.lo}.`,
-    adjustment: 'If it reads hollow or sour, grind a step finer. If it turns bitter or drying, ease the water temperature or coarsen slightly.',
+    adjustment: 'If it reads hollow or sour, grind a step finer. If it turns bitter or drying, grind slightly coarser.',
   };
   const decision = buildDecision(strategy, o, bundle);
 

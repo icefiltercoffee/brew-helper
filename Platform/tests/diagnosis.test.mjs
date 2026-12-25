@@ -25,6 +25,27 @@ const d3 = dia.diagnose(expected, { recipeRef: 's1', observed: expected, notes: 
 check(`stalled mixed cup → uneven extraction (got "${d3.cause}")`, d3.cause === 'uneven extraction / fines-heavy drawdown');
 check('stalled mixed cup → one coarser correction only', d3.adjustments.length === 1 && d3.adjustments[0].lever === 'grind' && /coarser/.test(d3.adjustments[0].move));
 
+// 2c. The brewer's words outrank the sliders.
+const lowClarity = { ...expected, clarity: .4 };
+const say = (note, observed = lowClarity) => dia.diagnose(expected, { recipeRef: 's1', observed, notes: [note] }, strat);
+check('sour and hollow beats a low clarity slider', /finer/.test(say('sour and hollow').adjustments[0].move));
+check('sliders still decide when the words name no fault', say('nice cup').cause.startsWith('unclear'));
+check('"not bitter" is not a complaint', say('sweet, not bitter', expected).cause === 'good cup' && say('not too sour', expected).cause === 'good cup');
+check('a negated fault does not hide a real one', say('not bitter but sour', expected).cause === 'under-extraction');
+
+// 2d. Untouched sliders, liking, strength and drain time.
+const read = (note, o = {}) => dia.diagnose(expected, { recipeRef: 's1', observed: expected, notes: note ? [note] : [], rated: false, ...o }, strat);
+const move = (r) => r.adjustments[0]?.move ?? '';
+check('a praised cup is not given a fault', read('delicious, sweet and juicy').cause === 'good cup');
+check('a good cup offers one idea and never locks', (() => { const r = read('juicy'); return r.adjustments.length === 0 && /more water|less water/.test(r.because) && !/lock|perfect|nothing/i.test(r.because); })());
+check('no evidence means no advice', read('').cause === 'not enough to go on' && read('jasmine and peach').adjustments.length === 0);
+check('flavour names are not faults', ['something floral', 'sour cherry', 'bittersweet chocolate', 'dried apricot'].every((n) => read(n).adjustments.length === 0));
+check('too strong adds water and leaves the grind', /more water/.test(move(read('too strong'))));
+check('boozy opens the ratio and leaves heat alone', /more water/.test(move(read('boozy natural'))));
+check('sour with a normal drain goes finer', /finer/.test(move(read('sour', { execution: { drawdownSeconds: 170, targetSeconds: 180 } }))));
+check('sour with a slow drain goes coarser', /coarser/.test(move(read('sour', { execution: { drawdownSeconds: 230, targetSeconds: 180 } }))));
+check('a long multi-pour plan is not called slow', /finer/.test(move(read('sour', { execution: { drawdownSeconds: 230, targetSeconds: 215 } }))));
+
 // 3. learning routes under-extraction to equipment (grindBias finer)
 const u = learn.apply(d1, { recipeRef: '', observed: {}, notes: [] });
 check(`under-extraction learns equipment grindBias=finer (got ${u.scope}/${u.data?.grindBias})`, u.scope === 'equipment' && u.data?.grindBias === 'finer');

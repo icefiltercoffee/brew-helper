@@ -10,8 +10,9 @@ import { createDiagnosisEngine } from '../../packages/diagnosis/diagnosis-engine
 import { createLearningEngine } from '../../packages/learning/learning-engine';
 import { coupleRadarValues } from '../../packages/strategy/radar-interpreter';
 import { createFeasibilityEngine } from '../../packages/feasibility/feasibility-engine';
-import { bagAge, findCarryover } from '../../packages/learning/carryover';
+import { bagAge, finalGrind, findCarryover } from '../../packages/learning/carryover';
 import { cafeNotes, parseCafeRecipe } from '../../packages/recipe/cafe-adapter';
+import { chill, chilledTo, icedPlan } from '../../packages/recipe/iced';
 import { rescue } from '../../packages/diagnosis/rescue';
 import type { Observation, Principle, RadarPriorities, EquipmentModel, BrewOutcome, Diagnosis } from '../../packages/contracts';
 
@@ -40,7 +41,7 @@ function buildObservation(input: BrowserRecommendationInput): Observation {
 }
 
 (globalThis as any).BrewEngine = {
-  coupleRadarValues, bagAge, findCarryover, parseCafeRecipe, cafeNotes, rescue,
+  coupleRadarValues, bagAge, finalGrind, findCarryover, parseCafeRecipe, cafeNotes, rescue, chill, chilledTo, icedPlan,
   assessFeasibility(input: BrowserRecommendationInput) {
     return feasibilityEngine.analyse(buildObservation(input));
   },
@@ -49,9 +50,9 @@ function buildObservation(input: BrowserRecommendationInput): Observation {
     session.last = r;
     return r;
   },
-  diagnose(observed: RadarPriorities, notes: string[], execution?: BrewOutcome['execution']): Diagnosis | null {
+  diagnose(observed: RadarPriorities, notes: string[], execution?: BrewOutcome['execution'], reading: Pick<BrewOutcome, 'rated'> = {}): Diagnosis | null {
     if (!session.last) return null;
-    const outcome: BrewOutcome = { recipeRef: session.last.strategy.id, observed, notes, execution };
+    const outcome: BrewOutcome = { recipeRef: session.last.strategy.id, observed, notes, execution, ...reading };
     return diagnosisEngine.diagnose(session.last.recipe.predictedCup, outcome, session.last.strategy);
   },
   applyLearning(d: Diagnosis) {

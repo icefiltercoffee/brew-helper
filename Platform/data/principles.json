@@ -183,42 +183,6 @@
     "version": 2
   },
   {
-    "id": "PRN-0009",
-    "statement": "Cooler water + a coarser grind + minimal agitation biases a brew toward sweetness and balance, suppressing bitterness.",
-    "domain": "temp",
-    "mechanism": "Lower temperature limits extraction of the late, bitter/phenolic compounds; a coarser grind keeps flow efficient so the cup isn't under-extracted despite the cooler water; few, gentle pours reduce fines migration and astringency. Together they land mid-curve — sweet and rounded — rather than pushing extraction into harshness.\n",
-    "appliesWhen": [
-      "washed/medium coffees where sweetness+approachability is the goal",
-      "not ideal for dense, very light roasts (risk under-extraction)"
-    ],
-    "levers": [
-      "temp",
-      "grind",
-      "agitation"
-    ],
-    "strategyImplication": "When the goal is sweetness/balance over intensity, drop temp (~90–92°C), coarsen grind, and minimise agitation.",
-    "confidence": 0.6,
-    "evidence": {
-      "sources": [
-        "SRC-0003"
-      ],
-      "recipes": [
-        "RCP-0006",
-        "RCP-0007"
-      ],
-      "independentCount": 2,
-      "sourceMeta": [
-        {
-          "id": "SRC-0003",
-          "tier": "B",
-          "kind": "community"
-        }
-      ]
-    },
-    "status": "active",
-    "version": 2
-  },
-  {
     "id": "PRN-0010",
     "statement": "Brew ratio trades concentration for clarity: tighter (~1:15) builds sweetness and body; wider (~1:17) increases flavour separation.",
     "domain": "ratio",
@@ -303,5 +267,166 @@
     },
     "status": "active",
     "version": 3
+  },
+  {
+    "id": "PRN-0015",
+    "statement": "Strength and extraction shape the taste of filter coffee; between 87 and 93°C, water temperature matters mainly through how much it extracts.",
+    "domain": "temp",
+    "mechanism": "With strength and extraction matched, a trained panel found almost no difference between brew temperatures. Heat changes how fast coffee dissolves, so it moves extraction rather than adding its own flavour.\n",
+    "appliesWhen": [
+      "filter coffee",
+      "87-93°C"
+    ],
+    "levers": [
+      "temp",
+      "ratio",
+      "grind"
+    ],
+    "strategyImplication": "Set heat by roast and bag age. Steer the cup with ratio and grind.",
+    "confidence": 0.6,
+    "evidence": {
+      "sources": [
+        "SRC-0017",
+        "SRC-0018"
+      ],
+      "recipes": [],
+      "independentCount": 1,
+      "sourceMeta": [
+        {
+          "id": "SRC-0017",
+          "tier": "A",
+          "kind": "science"
+        },
+        {
+          "id": "SRC-0018",
+          "tier": "A",
+          "kind": "science"
+        }
+      ]
+    },
+    "status": "active",
+    "version": 2
+  },
+  {
+    "id": "PRN-0016",
+    "statement": "Acidity reads highest in a strong cup that is extracted a little less.",
+    "domain": "ratio",
+    "mechanism": "Acids dissolve early. More water and longer extraction dilute them and bring in slower, roastier compounds that mask sourness.\n",
+    "appliesWhen": [
+      "goal: acidity"
+    ],
+    "levers": [
+      "ratio",
+      "grind"
+    ],
+    "strategyImplication": "For acidity, tighten the ratio slightly and grind one step coarser instead of cooling the water.",
+    "confidence": 0.58,
+    "evidence": {
+      "sources": [
+        "SRC-0017"
+      ],
+      "recipes": [],
+      "independentCount": 1,
+      "sourceMeta": [
+        {
+          "id": "SRC-0017",
+          "tier": "A",
+          "kind": "science"
+        }
+      ]
+    },
+    "status": "active",
+    "version": 2
+  },
+  {
+    "id": "PRN-0017",
+    "statement": "Body follows strength, not extraction.",
+    "domain": "ratio",
+    "mechanism": "Thickness comes from dissolved solids in the cup, so a tighter ratio builds it without extracting more from the coffee.\n",
+    "appliesWhen": [
+      "goal: body"
+    ],
+    "levers": [
+      "ratio"
+    ],
+    "strategyImplication": "For body, move the ratio first and leave the grind alone.",
+    "confidence": 0.62,
+    "evidence": {
+      "sources": [
+        "SRC-0017"
+      ],
+      "recipes": [],
+      "independentCount": 1,
+      "sourceMeta": [
+        {
+          "id": "SRC-0017",
+          "tier": "A",
+          "kind": "science"
+        }
+      ]
+    },
+    "status": "active",
+    "version": 2
+  },
+  {
+    "id": "PRN-0018",
+    "statement": "Tea-like, floral notes show best in a lighter, well-extracted cup.",
+    "domain": "ratio",
+    "mechanism": "Some floral compounds extract slowly, and a weaker cup hides them less.\n",
+    "appliesWhen": [
+      "goal: clarity or floral"
+    ],
+    "levers": [
+      "ratio"
+    ],
+    "strategyImplication": "For clarity or florals, open the ratio and keep the grind.",
+    "confidence": 0.56,
+    "evidence": {
+      "sources": [
+        "SRC-0017"
+      ],
+      "recipes": [],
+      "independentCount": 1,
+      "sourceMeta": [
+        {
+          "id": "SRC-0017",
+          "tier": "A",
+          "kind": "science"
+        }
+      ]
+    },
+    "status": "active",
+    "version": 2
+  },
+  {
+    "id": "PRN-0019",
+    "statement": "Once a steep has levelled off, ratio sets the strength and grind, roast and heat hardly change the extraction.",
+    "domain": "time",
+    "mechanism": "Coffee and water reach a balance near 21% extraction, whatever the ratio, between 80 and 99°C.\n",
+    "appliesWhen": [
+      "long full immersion"
+    ],
+    "levers": [
+      "ratio",
+      "time"
+    ],
+    "strategyImplication": "In a long steep, change the ratio to change the cup.",
+    "confidence": 0.55,
+    "evidence": {
+      "sources": [
+        "SRC-0019"
+      ],
+      "recipes": [],
+      "independentCount": 1,
+      "sourceMeta": [
+        {
+          "id": "SRC-0019",
+          "tier": "A",
+          "kind": "science"
+        }
+      ]
+    },
+    "status": "active",
+    "version": 2
   }
 ]

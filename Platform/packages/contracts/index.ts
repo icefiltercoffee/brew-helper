@@ -42,7 +42,7 @@ export interface Observation {
   };
   setup: {
     grinder?: string; brewer?: string; filter?: string;
-    waterProfile?: string; batchSizeG?: number;
+    waterProfile?: string; batchSizeG?: number; format?: 'hot' | 'iced';
   };
   intent: RadarPriorities;      // from the radar
   unknowns: string[];           // explicitly listed, never guessed
@@ -60,16 +60,19 @@ export interface Observation {
 export interface CafeCup { dose?: number; water?: number; temp?: number; brewer?: string; pours?: number[]; }
 
 /** Offset from the engine's own plan. Negative grindSteps = finer; negative ratio = less water. */
-export interface PlanOffset { grindSteps: number; ratio: number; }
+export interface PlanOffset { grindSteps: number; ratio: number; tempC?: number; }
 export interface LearnedAdjustment extends PlanOffset {
   scope: 'same-coffee' | 'similar-coffee';
   source: string; ts: number; cause: string;
   instruction: string; lever?: Lever; cafe?: CafeCup;
+  /** Total grind shift that cup was brewed with, bag age included. */
+  lastGrindSteps?: number;
 }
 export interface SavedBrew {
   ts: number; beanId?: string; coffee: string; process?: string; roast?: string; origin?: string;
   brewer?: string; grinder?: string; format?: 'hot' | 'iced'; flavours?: string[];
   offset?: PlanOffset; cafe?: CafeCup;
+  grindSteps?: number;
   diagnosis?: { cause: string; lever?: Lever; move?: string };
 }
 
@@ -157,8 +160,10 @@ export interface Recipe {
   predictedCup: RadarPriorities;
   scienceFlags: ScienceFlag[];
   optimisation?: OptimisationRecord;
-  /** Grind steps on top of the grind label, from bag age and saved brews (negative = finer). */
+  /** Grind steps on top of the grind label, from the cup asked for, bag age and saved brews (negative = finer). */
   grindSteps?: number;
+  /** The part of grindSteps that comes from the cup asked for. */
+  cupGrindSteps?: number;
   /** Internal Stage 1 trace for learning and regression checks; never rendered by the dashboard. */
   feasibility?: FeasibilityResult;
 }
@@ -273,7 +278,11 @@ export interface BrewOutcome {
   taster?: TasterId;              // who tasted it (defaults to owner)
   descriptors?: string[];         // free-form flavour terms, pre-translation
   panel?: TastingRecord[];        // present when a calibrator tasted the same cup
+  /** Whether any intensity was actually rated. False means `observed` is only the prediction. */
+  rated?: boolean;
   execution?: {
+    /** End of the plan's drawdown window, for judging drawdownSeconds. */
+    targetSeconds?: number;
     actualDoseG?: number;
     actualWaterG?: number;
     drawdownSeconds?: number;

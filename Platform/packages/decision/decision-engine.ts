@@ -1,5 +1,6 @@
 /** Brew Helper 2.0 — selects one context-specific brewing decision, never a recipe match. */
-import { bagAge } from '../learning/carryover';
+import { bagAge, finalGrind, isGoodCup } from '../learning/carryover';
+import { cupTarget } from '../recipe/cup-target';
 import type { DecisionRecommendation, EvidenceBundle, EvidenceLevel, Observation, Strategy } from '../contracts';
 
 type Candidate = DecisionRecommendation['next'] & { score: number };
@@ -23,28 +24,35 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
   const process = (observation.coffee.process ?? '').toLowerCase();
   const roast = (observation.coffee.roastLevel ?? '').toLowerCase();
   const grinder = observation.setup.grinder ?? '';
-  const target = grinderTarget(grinder, roast, process);
+  const days = observation.coffee.roastAgeDays;
+  const aged = days === undefined ? undefined : bagAge(days, roast);
+  const learned = observation.brewContext?.learned;
+  const cup = cupTarget(strategy, observation);
+  const grind = finalGrind(aged?.grindSteps ?? 0, learned, cup?.grindSteps);
+  // Any dial setting quoted here must agree with the plan's final grind.
+  const target = grinderTarget(grinder, roast, process)
+    + (grind.total ? `, then ${Math.abs(grind.total)} step${Math.abs(grind.total) === 1 ? '' : 's'} ${grind.total < 0 ? 'finer' : 'coarser'}` : '');
   const altitude = Number(String(observation.coffee.altitude ?? '').match(/\d[\d,]*/)?.[0]?.replace(',', '') ?? 0);
   const ids = evidenceIds(strategy);
   const confidence: EvidenceLevel = evidence.state === 'Highly Supported' ? 'High' : evidence.state === 'Well Supported' ? 'Moderate' : 'Limited';
   const candidates: Candidate[] = [];
   const add = (c: Omit<Candidate, 'evidenceIds'>) => candidates.push({ ...c, evidenceIds: ids });
 
-  const hotter = observation.coffee.roastAgeDays === undefined ? 0 : bagAge(observation.coffee.roastAgeDays, roast).tempC;
+  const hotter = aged?.tempC ?? 0;
   if (observation.brewContext?.cafe) add({
     score: 15, lever: 'ratio', decision: 'Brew the adapted café recipe once, then taste.',
-    why: 'Start from the cup you loved and change one thing only if it misses.',
+    why: 'Start from the café cup and change one thing only if it misses.',
     expected: impacts('Close to the café cup'), tradeoffs: ['Your water and grinder differ from theirs.'],
   });
-  const learned = observation.brewContext?.learned;
   if (learned?.scope === 'same-coffee') add({
-    score: 20, lever: learned.lever ?? 'pour', decision: learned.instruction,
-    why: learned.cause === 'on target' ? 'Your last cup of this coffee matched the plan, so there is nothing to fix.'
+    score: 20, lever: learned.lever ?? 'pour', decision: (learned.lever === 'grind' && grind.text) || learned.instruction,
+    why: isGoodCup(learned.cause) ? 'Your last cup of this coffee was a good one to build on.'
       : `Your last cup of this coffee pointed to ${learned.cause}. Change only this, then taste again.`,
-    expected: learned.lever === 'grind' ? (/finer/.test(learned.instruction) ? impacts('↑ Sweetness', '↓ Sourness') : impacts('↑ Clarity', '↓ Bitterness'))
-      : learned.lever === 'ratio' ? impacts('↑ Body', '↑ Strength')
+    expected: learned.lever === 'grind' ? (grind.change < 0 ? impacts('↑ Sweetness', '↓ Sourness') : !grind.change ? impacts('Close to last time') : impacts('↑ Clarity', '↓ Bitterness'))
+      : learned.lever === 'ratio' ? (/more/.test(learned.instruction) ? impacts('↓ Strength', '↑ Flavour separation') : impacts('↑ Body', '↑ Strength'))
+        : learned.lever === 'temp' ? impacts('↓ Ferment character', '↑ Clarity')
         : learned.lever === 'agitation' ? impacts('↑ Clarity', '↓ Dryness')
-          : learned.lever === 'water' ? impacts('↑ Liveliness') : impacts('Same cup again'),
+          : learned.lever === 'water' ? impacts('↑ Liveliness') : impacts('Close to last time'),
     tradeoffs: ['One change per brew, so the next cup tells you whether it worked.'],
   });
   if (age(observation.coffee.roastAgeDays) <= 7) add({
@@ -72,21 +80,19 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
     why: 'The cup has a high clarity ceiling, but excess bed movement will pull astringency ahead of flavour.',
     expected: impacts('↑ Clarity', '↑ Aromatic definition'), tradeoffs: ['Sweetness falls if the bed is not fully saturated.'],
   });
-  if (strategy.primary === 'body') add({
-    score: 7, lever: 'ratio', decision: 'Use a 1:15 ratio before grinding finer.',
-    why: 'A tighter ratio raises concentration without forcing more late-stage extraction.',
-    expected: impacts('↑ Body', '↓ Clarity'), tradeoffs: ['The cup will feel heavier.'],
-  });
-  if (strategy.primary === 'sweetness') add({
-    score: 7, lever: 'grind', decision: `Set ${target}; if the brew finishes early, move 1 click finer.`,
-    why: 'A model-specific starting point makes the sweetness target executable; the single-click correction is conditional on flow, not guesswork.',
-    expected: impacts('↑ Sweetness', '↑ Body'), tradeoffs: ['Bitterness rises if drawdown slows sharply.'],
-  });
-  if (strategy.primary === 'acidity' || strategy.primary === 'floral') add({
-    score: 7, lever: 'temp', decision: `Use ${92 + hotter}°C and keep the slurry shallow.`,
-    why: 'Moderate heat and a low slurry protect the early aromatic and acid structure.',
-    expected: impacts('↑ Acidity', '↑ Floral definition'), tradeoffs: ['Too little contact can leave the cup hollow.'],
-  });
+  if (cup) {
+    // A ratio is quoted only when it is the one on the plan: ice and past brews both move it.
+    const strength = observation.setup.format === 'iced' || learned?.ratio ? 'Brew at the plan’s strength' : `Brew at 1:${cup.ratio}`;
+    const grindMove = grind.total ? ` and grind ${Math.abs(grind.total)} step${Math.abs(grind.total) === 1 ? '' : 's'} ${grind.total < 0 ? 'finer' : 'coarser'}` : '';
+    const say: Record<string, Pick<Candidate, 'why' | 'expected' | 'tradeoffs'>> = {
+      sweetness: { why: 'A stronger cup usually tastes sweeter, but it depends on the coffee. If this one tastes heavy, use more water next time.', expected: impacts('↑ Sweetness', '↑ Body'), tradeoffs: ['Flavours sit closer together.'] },
+      body: { why: 'More strength thickens the cup without extracting more from the coffee.', expected: impacts('↑ Body', '↓ Clarity'), tradeoffs: ['The cup will feel heavier.'] },
+      acidity: { why: 'Acidity is highest in a strong cup that is extracted a little less. Cooler water is not needed.', expected: impacts('↑ Acidity', '↓ Roasty notes'), tradeoffs: ['If it turns sour, go back one step finer.'] },
+      clarity: { why: 'A lighter cup keeps flavours separate.', expected: impacts('↑ Clarity', '↓ Body'), tradeoffs: ['The cup will feel lighter.'] },
+      floral: { why: 'Tea-like, floral notes show best in a lighter, well-extracted cup.', expected: impacts('↑ Floral definition', '↓ Body'), tradeoffs: ['The cup will feel lighter.'] },
+    };
+    add({ score: 7, lever: 'ratio', decision: `${strength}${grindMove}.`, ...say[strategy.primary] });
+  }
   add({
     score: 1, lever: 'pour', decision: 'Use two centred pours and keep the bed level.',
     why: 'Even flow is the safest first-brew control when the coffee has not been brewed on this setup.',
@@ -104,7 +110,7 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
     counterfactuals: [
       { variable: 'dose', change: 'Increase dose by 1 g', mechanism: 'Raises concentration at the same water volume.', sensoryImpact: impacts('↑ Body', '↓ Clarity') },
       { variable: 'grind', change: 'Grind one step finer', mechanism: 'Adds surface area and slows flow.', sensoryImpact: impacts('↑ Sweetness', '↑ Bitterness risk') },
-      { variable: 'temp', change: 'Raise water by 2°C', mechanism: 'Increases dissolution rate.', sensoryImpact: impacts('↑ Extraction', '↓ Aromatic precision') },
+      { variable: 'temp', change: 'Raise water by 2°C', mechanism: 'Increases dissolution rate.', sensoryImpact: impacts('↑ Extraction') },
       { variable: 'bloom', change: 'Extend bloom by 15 seconds', mechanism: 'Releases more CO₂ before the main brew.', sensoryImpact: impacts('↑ Evenness', '↑ Sweetness') },
       { variable: 'agitation', change: 'Add a swirl', mechanism: 'Increases bed movement and fines migration.', sensoryImpact: impacts('↑ Extraction', '↓ Clarity') },
       { variable: 'pour', change: 'Pour faster', mechanism: 'Raises slurry depth and changes flow through the bed.', sensoryImpact: impacts('↑ Body', '↑ Channeling risk') },
