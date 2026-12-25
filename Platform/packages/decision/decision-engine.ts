@@ -79,7 +79,7 @@ export function buildDecision(strategy: Strategy, observation: Observation, evid
     expected: impacts('↑ Clarity', '↑ Aromatic definition'), tradeoffs: ['Sweetness falls if the bed is not fully saturated.'],
   });
   if (strategy.primary === 'body') add({
-    score: 7, lever: 'ratio', decision: 'Use a 1:15 ratio before grinding finer.',
+    score: 7, lever: 'ratio', decision: observation.setup.format === 'iced' ? 'Pour less water before grinding finer.' : 'Use a 1:15 ratio before grinding finer.',
     why: 'A tighter ratio raises concentration without forcing more late-stage extraction.',
     expected: impacts('↑ Body', '↓ Clarity'), tradeoffs: ['The cup will feel heavier.'],
   });

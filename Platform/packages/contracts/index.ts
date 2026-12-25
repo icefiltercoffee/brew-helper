@@ -42,7 +42,7 @@ export interface Observation {
   };
   setup: {
     grinder?: string; brewer?: string; filter?: string;
-    waterProfile?: string; batchSizeG?: number;
+    waterProfile?: string; batchSizeG?: number; format?: 'hot' | 'iced';
   };
   intent: RadarPriorities;      // from the radar
   unknowns: string[];           // explicitly listed, never guessed

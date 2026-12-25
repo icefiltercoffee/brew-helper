@@ -51,7 +51,7 @@ Anchors (per Visual Principles): **Bean Card**, **Extraction Radar**, **Recipe C
 ### 4. Recipe Card  ★ anchor
 - **Responsibility:** Present the one committed, equipment-compatible brewing plan as an actionable unit.
 - **Anatomy:** judgement · strategy line · assumed gear · key params (ratio, grind, temp) · expected cup · expandable steps (each supports a WHY) · trade-off / adjustment · save or start-brew action.
-- **Plan context rows:** Grind (the only grind instruction, combining last cup and bag age) · Last cup or Similar coffee (with Start fresh) · Café cup · Bag age. Shown only when they changed the plan.
+- **Plan context rows:** Grind (the only grind instruction, combining last cup and bag age) · Last cup or Similar coffee (with Start fresh) · Café cup · Ice (iced plans) · Bag age. Shown only when they changed the plan.
 - **Brew timer:** brew time and next-pour countdown side by side, then the target weight. 3 second count-in, ticks and a tone (vibration where supported), Sound on/off, screen kept awake. Ends on **Drained** (Pressed for AeroPress), not on a preset time.
 - **Brew rescue (inside the timer):** Too fast / Too slow chips → one move, one reason, one change for next time.
 - **States:** loading · recommended · expanded (steps visible) · safety-noted · saved (history).
