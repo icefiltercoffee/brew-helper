@@ -5,6 +5,7 @@
  * (e.g. PRN-0001 fires when clarity AND sweetness are both wanted → staged method).
  */
 import type { StrategyGen, Strategy, RadarPriorities, Claim, Interpretation, Observation, Principle } from '../contracts';
+import { cupTarget } from '../recipe/cup-target';
 import { interpretRadar } from './radar-interpreter';
 
 type Axis = keyof RadarPriorities;
@@ -41,7 +42,12 @@ export function createStrategyGenerator(principles: Principle[] = []): StrategyG
         const hay = p.appliesWhen.join(' ').toLowerCase();
         return AXES.filter((a) => hay.includes(a));
       };
+      // The principles behind the plan's ratio and grind always count. Heat-only ones never do,
+      // because the cup asked for no longer moves water temperature.
+      const behindPlan = cupTarget({ primary }, observation)?.principles ?? [];
       const applied = principles.filter((p) => {
+        if (behindPlan.includes(p.id)) return true;
+        if (p.levers.every((l) => l === 'temp')) return false;
         const named = axisMentions(p);
         return named.length > 0 && named.every((a) => radar.axes[a].relativeWeight >= 0.57);
       });

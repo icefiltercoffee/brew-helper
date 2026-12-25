@@ -827,42 +827,6 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
       version: 2
     },
     {
-      id: "PRN-0009",
-      statement: "Cooler water + a coarser grind + minimal agitation biases a brew toward sweetness and balance, suppressing bitterness.",
-      domain: "temp",
-      mechanism: "Lower temperature limits extraction of the late, bitter/phenolic compounds; a coarser grind keeps flow efficient so the cup isn't under-extracted despite the cooler water; few, gentle pours reduce fines migration and astringency. Together they land mid-curve \u2014 sweet and rounded \u2014 rather than pushing extraction into harshness.\n",
-      appliesWhen: [
-        "washed/medium coffees where sweetness+approachability is the goal",
-        "not ideal for dense, very light roasts (risk under-extraction)"
-      ],
-      levers: [
-        "temp",
-        "grind",
-        "agitation"
-      ],
-      strategyImplication: "When the goal is sweetness/balance over intensity, drop temp (~90\u201392\xB0C), coarsen grind, and minimise agitation.",
-      confidence: 0.6,
-      evidence: {
-        sources: [
-          "SRC-0003"
-        ],
-        recipes: [
-          "RCP-0006",
-          "RCP-0007"
-        ],
-        independentCount: 2,
-        sourceMeta: [
-          {
-            id: "SRC-0003",
-            tier: "B",
-            kind: "community"
-          }
-        ]
-      },
-      status: "active",
-      version: 2
-    },
-    {
       id: "PRN-0010",
       statement: "Brew ratio trades concentration for clarity: tighter (~1:15) builds sweetness and body; wider (~1:17) increases flavour separation.",
       domain: "ratio",
@@ -947,6 +911,167 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
       },
       status: "active",
       version: 3
+    },
+    {
+      id: "PRN-0015",
+      statement: "Strength and extraction shape the taste of filter coffee; between 87 and 93\xB0C, water temperature matters mainly through how much it extracts.",
+      domain: "temp",
+      mechanism: "With strength and extraction matched, a trained panel found almost no difference between brew temperatures. Heat changes how fast coffee dissolves, so it moves extraction rather than adding its own flavour.\n",
+      appliesWhen: [
+        "filter coffee",
+        "87-93\xB0C"
+      ],
+      levers: [
+        "temp",
+        "ratio",
+        "grind"
+      ],
+      strategyImplication: "Set heat by roast and bag age. Steer the cup with ratio and grind.",
+      confidence: 0.6,
+      evidence: {
+        sources: [
+          "SRC-0017",
+          "SRC-0018"
+        ],
+        recipes: [],
+        independentCount: 1,
+        sourceMeta: [
+          {
+            id: "SRC-0017",
+            tier: "A",
+            kind: "science"
+          },
+          {
+            id: "SRC-0018",
+            tier: "A",
+            kind: "science"
+          }
+        ]
+      },
+      status: "active",
+      version: 2
+    },
+    {
+      id: "PRN-0016",
+      statement: "Acidity reads highest in a strong cup that is extracted a little less.",
+      domain: "ratio",
+      mechanism: "Acids dissolve early. More water and longer extraction dilute them and bring in slower, roastier compounds that mask sourness.\n",
+      appliesWhen: [
+        "goal: acidity"
+      ],
+      levers: [
+        "ratio",
+        "grind"
+      ],
+      strategyImplication: "For acidity, tighten the ratio slightly and grind one step coarser instead of cooling the water.",
+      confidence: 0.58,
+      evidence: {
+        sources: [
+          "SRC-0017"
+        ],
+        recipes: [],
+        independentCount: 1,
+        sourceMeta: [
+          {
+            id: "SRC-0017",
+            tier: "A",
+            kind: "science"
+          }
+        ]
+      },
+      status: "active",
+      version: 2
+    },
+    {
+      id: "PRN-0017",
+      statement: "Body follows strength, not extraction.",
+      domain: "ratio",
+      mechanism: "Thickness comes from dissolved solids in the cup, so a tighter ratio builds it without extracting more from the coffee.\n",
+      appliesWhen: [
+        "goal: body"
+      ],
+      levers: [
+        "ratio"
+      ],
+      strategyImplication: "For body, move the ratio first and leave the grind alone.",
+      confidence: 0.62,
+      evidence: {
+        sources: [
+          "SRC-0017"
+        ],
+        recipes: [],
+        independentCount: 1,
+        sourceMeta: [
+          {
+            id: "SRC-0017",
+            tier: "A",
+            kind: "science"
+          }
+        ]
+      },
+      status: "active",
+      version: 2
+    },
+    {
+      id: "PRN-0018",
+      statement: "Tea-like, floral notes show best in a lighter, well-extracted cup.",
+      domain: "ratio",
+      mechanism: "Some floral compounds extract slowly, and a weaker cup hides them less.\n",
+      appliesWhen: [
+        "goal: clarity or floral"
+      ],
+      levers: [
+        "ratio"
+      ],
+      strategyImplication: "For clarity or florals, open the ratio and keep the grind.",
+      confidence: 0.56,
+      evidence: {
+        sources: [
+          "SRC-0017"
+        ],
+        recipes: [],
+        independentCount: 1,
+        sourceMeta: [
+          {
+            id: "SRC-0017",
+            tier: "A",
+            kind: "science"
+          }
+        ]
+      },
+      status: "active",
+      version: 2
+    },
+    {
+      id: "PRN-0019",
+      statement: "Once a steep has levelled off, ratio sets the strength and grind, roast and heat hardly change the extraction.",
+      domain: "time",
+      mechanism: "Coffee and water reach a balance near 21% extraction, whatever the ratio, between 80 and 99\xB0C.\n",
+      appliesWhen: [
+        "long full immersion"
+      ],
+      levers: [
+        "ratio",
+        "time"
+      ],
+      strategyImplication: "In a long steep, change the ratio to change the cup.",
+      confidence: 0.55,
+      evidence: {
+        sources: [
+          "SRC-0019"
+        ],
+        recipes: [],
+        independentCount: 1,
+        sourceMeta: [
+          {
+            id: "SRC-0019",
+            tier: "A",
+            kind: "science"
+          }
+        ]
+      },
+      status: "active",
+      version: 2
     }
   ];
 
@@ -1278,6 +1403,20 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
     };
   }
 
+  // packages/recipe/cup-target.ts
+  var TARGETS = {
+    sweetness: { ratio: 15, grindSteps: 0, principles: ["PRN-0010"], because: "a stronger cup makes sweetness easier to taste; how much depends on the coffee" },
+    body: { ratio: 15, grindSteps: 0, principles: ["PRN-0010", "PRN-0017"], because: "strength builds texture without extracting more; stop if the cup turns muddy" },
+    acidity: { ratio: 15.5, grindSteps: 1, principles: ["PRN-0016"], because: "acidity is highest in a strong cup that is extracted a little less" },
+    clarity: { ratio: 17, grindSteps: 0, principles: ["PRN-0010", "PRN-0018"], because: "a lighter cup keeps flavours separate" },
+    floral: { ratio: 17, grindSteps: 0, principles: ["PRN-0018"], because: "tea-like, floral notes show best in a lighter, well-extracted cup" }
+  };
+  function cupTarget(strategy, o) {
+    const context = o?.brewContext;
+    if (context?.cafe || context?.currentRecipe?.ratio || context?.currentCup?.defects?.length) return null;
+    return TARGETS[strategy.primary] ?? null;
+  }
+
   // packages/strategy/radar-interpreter.ts
   var AXES2 = ["clarity", "body", "sweetness", "floral", "acidity", "juiciness"];
   var clamp2 = (n2) => Math.max(0, Math.min(1, n2));
@@ -1355,7 +1494,10 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
           const hay = p.appliesWhen.join(" ").toLowerCase();
           return AXES5.filter((a) => hay.includes(a));
         };
+        const behindPlan = cupTarget({ primary }, observation)?.principles ?? [];
         const applied = principles.filter((p) => {
+          if (behindPlan.includes(p.id)) return true;
+          if (p.levers.every((l) => l === "temp")) return false;
           const named = axisMentions(p);
           return named.length > 0 && named.every((a) => radar.axes[a].relativeWeight >= 0.57);
         });
@@ -1487,20 +1629,6 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
     const text = change ? `Grind ${steps(change)} than last time.` : "Keep the same grind as last time.";
     const why = asked && aged ? `Your last cup asked for ${steps(asked)} and the ${cause} for ${steps(aged)}${change ? ". This is both added up" : ". They cancel out"}.` : asked ? `Your last cup pointed to ${learned.cause}.` : cause === "bag\u2019s age" ? "The bag is older than last time." : `This follows the ${cause}.`;
     return { total, change, text, why };
-  }
-
-  // packages/recipe/cup-target.ts
-  var TARGETS = {
-    sweetness: { ratio: 15, grindSteps: 0, because: "a stronger cup makes sweetness easier to taste; how much depends on the coffee" },
-    body: { ratio: 15, grindSteps: 0, because: "strength builds texture without extracting more; stop if the cup turns muddy" },
-    acidity: { ratio: 15.5, grindSteps: 1, because: "acidity is highest in a strong cup that is extracted a little less" },
-    clarity: { ratio: 17, grindSteps: 0, because: "a lighter cup keeps flavours separate" },
-    floral: { ratio: 17, grindSteps: 0, because: "tea-like, floral notes show best in a lighter, well-extracted cup" }
-  };
-  function cupTarget(strategy, o) {
-    const context = o?.brewContext;
-    if (context?.cafe || context?.currentRecipe?.ratio || context?.currentCup?.defects?.length) return null;
-    return TARGETS[strategy.primary] ?? null;
   }
 
   // packages/recipe/recipe-generator.ts

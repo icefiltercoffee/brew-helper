@@ -199,11 +199,17 @@ Active principles distilled from ingested sources and reviewed by Joseph. These 
 | **PRN-0003** | With an immersion stage carrying extraction, grind coarser to protect clarity/florals on dense aromatic coffees | grind | 0.58 |
 | **PRN-0004** | Low-TDS, balanced Mg/Ca water (~50 ppm) gives clarity + vibrant acidity without harshness | water | 0.62 |
 | **PRN-0005** | ~92°C preserves volatile florals on fragile anaerobic naturals while still extracting | temp | 0.58 |
-| **PRN-0009** | Cooler water + coarser grind + minimal agitation biases toward sweetness/balance, suppressing bitterness | temp | 0.60 |
 | **PRN-0010** | Brew ratio trades concentration for clarity: ~1:15 builds sweetness/body; ~1:17 increases separation | ratio | 0.60 |
 | **PRN-0011** | A large bloom (3–4× dose) degasses fresh/light roasts for a more uniform extraction | bloom | 0.62 |
+| **PRN-0015** | Strength and extraction shape the taste; between 87 and 93°C, heat matters mainly through how much it extracts | temp | 0.60 |
+| **PRN-0016** | Acidity reads highest in a strong cup that is extracted a little less | ratio | 0.58 |
+| **PRN-0017** | Body follows strength, not extraction | ratio | 0.62 |
+| **PRN-0018** | Tea-like, floral notes show best in a lighter, well-extracted cup | ratio | 0.56 |
+| **PRN-0019** | Once a long steep levels off, ratio sets the strength; grind, roast and heat hardly change the extraction | time | 0.55 |
 
-*Held as candidates (need more evidence): PRN-0006 (finish flush), PRN-0007/0008 (dual-temperature), PRN-0012 (external bloom), PRN-0013 (pour geometry), PRN-0014 (pulse timing), PRN-0015 to PRN-0019 (strength, extraction and heat).*
+*Held as candidates (need more evidence): PRN-0006 (finish flush), PRN-0007/0008 (dual-temperature), PRN-0012 (external bloom), PRN-0013 (pour geometry), PRN-0014 (pulse timing).*
+
+*Deprecated: PRN-0009 (cooler water for sweetness), 2026-12-25, superseded by PRN-0015.*
 
 ### How the cup asked for sets the plan (Joseph, 2026-12)
 
@@ -217,7 +223,7 @@ Active principles distilled from ingested sources and reviewed by Joseph. These 
 
 Roast and bag age set water temperature. The cup asked for does not (PRN-0015).
 
-**Open conflict:** PRN-0005 and PRN-0009 still recommend cooler water for florals and sweetness. They stay active until Joseph changes them.
+**Open conflict:** PRN-0005 uses about 92°C to protect florals in anaerobic naturals. Joseph kept it, because the study behind PRN-0015 tested only a washed coffee.
 
 ---
 

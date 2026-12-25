@@ -24,6 +24,10 @@ for (const roastLevel of ['light', 'medium', 'dark']) {
     check(`${roastLevel} ${want}: advice never contradicts the plan`, !quoted || quoted === ratio);
   }
 }
+for (const [want, ids] of Object.entries({ sweetness: ['PRN-0010'], body: ['PRN-0010', 'PRN-0017'], acidity: ['PRN-0016'], clarity: ['PRN-0010', 'PRN-0018'], floral: ['PRN-0018'] })) {
+  const used = (await run(want)).strategy.appliedPrincipleIds;
+  check(`${want}: support names the principles behind the plan, never a heat rule`, ids.every((id) => used.includes(id)) && !used.includes('PRN-0005') && !used.includes('PRN-0009'));
+}
 const acid = await run('acidity');
 check('acidity advice names both moves', acid.decision.next.decision === 'Brew at 1:15.5 and grind 1 step coarser.');
 const oldBag = await run('acidity', { coffee: { roastAgeDays: 25 } });
