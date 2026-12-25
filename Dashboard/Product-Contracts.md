@@ -47,6 +47,12 @@
 - **The cup leads (Joseph, 2026-12):** among recipes that fit the coffee and brewer, the cup asked for and evidence quality count equally. Each recipe shows what its source says is in the cup.
 - **Brew rescue:** one move, using only the brewer in hand and the water left to pour.
 
+### Taste Guide (approved by Joseph, 2026-12)
+
+- A tasting reference for working baristas. It never reads or changes the session, the plan or saved history, and is not evidence for a recommendation.
+- Causes are clues, not certainties: "strong clue", "possible" or "rule out first".
+- Café picks are Joseph's alone. Countries without one say so. Blends are not tracked.
+
 ## 5. Decision Intelligence (Brew Helper 2.0)
 
 > Merged on 2026-10-05 from `Intelligence/Decision-Intelligence-Contract.md`. This is the controlling product contract: where it conflicts with §1–4, this section wins.

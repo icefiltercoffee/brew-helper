@@ -1,7 +1,7 @@
 # Brew Helper — Structural Wireframe & Information Architecture
 
 **Type:** Pre-UI UX specification (structure only)
-**Model:** 6 sections — an intake step, then 5 consolidated stages
+**Model:** 7 sections — an intake step, 5 consolidated stages, and the Taste Guide (reference)
 **Scope:** hierarchy, flow, IA. No colour, type, icon, motion, or branding.
 **Product truth:** `Product-Contracts.md` — section states and outputs must honour these contracts.
 
@@ -21,9 +21,9 @@ The product is one vertical workflow, descended once per brew.
 
 ---
 
-## 1. Consolidation history (10 → 5 → 6)
+## 1. Consolidation history (10 → 5 → 6 → 7)
 
-The original 10 sections were interrogated and merged to 5 (see §2). A later product decision **added an explicit intake step** — *New Brew* — in front of Coffee Overview, so the barista enters the coffee themselves rather than searching a catalogue. Net model: **6 sections.**
+The original 10 sections were interrogated and merged to 5 (see §2). A later product decision **added an explicit intake step** — *New Brew* — in front of Coffee Overview, so the barista enters the coffee themselves rather than searching a catalogue. In 2026-12 Joseph **added the Taste Guide**, a tasting reference for working baristas. Net model: **7 sections.**
 
 | Original | Verdict | Now lives as |
 |---|---|---|
@@ -37,9 +37,10 @@ The original 10 sections were interrogated and merged to 5 (see §2). A later pr
 | Recipe Details | merge | Expanded state of the committed **Recipe** |
 | Brew Debrief | **keep** | **Reflection** (input) |
 | AI Diagnosis | merge | Response panel of **Reflection** |
+| — | **added** | **Taste Guide** — flavour map, processing line, note tracer |
 | Community (+ Learning) | **keep** | **Community** |
 
-**Result: New Brew → Coffee → Radar → Recipe → Reflection → Community.**
+**Result: New Brew → Coffee → Radar → Recipe → Reflection → Taste Guide → Community.**
 
 The Hero's "What are we brewing today?" is now the intake's headline. Because the barista supplies the coffee, entry is a **structured form**, not a search.
 
@@ -58,13 +59,14 @@ Brew Helper
 │   ├── 03 Radar         ★ pivot (goal presets → priorities)
 │   ├── 04 Recipe        (one plan → step details)
 │   ├── 05 Reflection    (debrief → diagnosis)
-│   └── 06 Community      (similar · successful · your history)
+│   ├── 06 Taste Guide   (reference: map · processing · trace a note)
+│   └── 07 Community      (similar · successful · your history)
 ├── Library     (flat)  — saved coffees + brew history
 ├── Community   (flat)  — full browse
 └── Settings    (flat)
 ```
 
-Community appears twice by design: a contextual section (06) inside Brew, and a standalone destination for open browsing.
+Community appears twice by design: a contextual section (07) inside Brew, and a standalone destination for open browsing.
 
 ---
 
@@ -74,6 +76,8 @@ Community appears twice by design: a contextual section (06) inside Brew, and a 
 PRIMARY (persistent):  Dashboard · Brew · Library · Community · Settings
 SECONDARY (in Brew only, progress not nav):  New Brew → Coffee → Radar → Recipe → Reflect → Community
 ```
+
+The Taste Guide is reference, not a step, so it never appears in the progress rail.
 
 Global nav = which area. Progress rail = where in this brew (tracks scroll, jump-back to done steps, gates locked ones). No orphan pages — every screen is a section of one of the five destinations.
 
@@ -87,7 +91,7 @@ Three weight tiers so only one thing is ever primary. Intake is functional and l
 |---|---|---|
 | **Primary** | current section — most often **Radar**, **Recipe** | full weight, interactive |
 | **Secondary** | Coffee, Reflection | present, subordinate |
-| **Functional / light** | New Brew (intake), Community | do their job, then recede |
+| **Functional / light** | New Brew (intake), Taste Guide, Community | do their job, then recede |
 
 **Data flow — the Radar is the hinge:**
 
@@ -110,6 +114,8 @@ Reflection (observations → diagnosis) ──┐ adjustments loop back to Radar
 Community (similar · successful · your history)
 ```
 
+The Taste Guide sits outside this flow. It takes nothing from the session and hands nothing to it.
+
 ---
 
 ## 5. Vertical Flow (the Brew spine)
@@ -126,11 +132,13 @@ Community (similar · successful · your history)
 ├──────── user leaves to brew (break) ────────┤
 │ 05 BREW REFLECTION  debrief → AI diagnosis  │ observe + interpret
 ├───────────────────────────────────────────┤
-│ 06 COMMUNITY        similar · best · history │ compare + loop back
+│ 06 TASTE GUIDE      map · process · note tracer │ look up (optional)
+├───────────────────────────────────────────┤
+│ 07 COMMUNITY        similar · best · history │ compare + loop back
 └───────────────────────────────────────────┘
 ```
 
-01–04 = pre-brew (enter, understand, strategise, plan). A real-world break follows. 05–06 = post-brew (reflect + improve). The loop closes when Reflection's adjustments re-seed the Radar.
+01–04 = pre-brew (enter, understand, strategise, plan). A real-world break follows. 05–07 = post-brew (reflect, look up, improve). The loop closes when Reflection's adjustments re-seed the Radar.
 
 ---
 
@@ -185,7 +193,14 @@ Each: **Purpose · Interaction · Input · Output · ← prev · → next.**
 - **← Prev:** reflects on the brewed Recipe. **→ Next:** adjustments loop to the Radar; outcome carries to Community/history.
 - *Merges Debrief (input) + Diagnosis (output) — same control+readout pattern as the Radar.*
 
-### 06 · Community
+### 06 · Taste Guide
+- **Purpose:** Help a working barista trace a flavour back to its likely cause. Reference, not advice about the current brew.
+- **Interaction:** Three linked tabs. **Map** — hover or tap a country for regional flavours and Joseph's café picks. **Processing** — follow one process from cherry to cup, or tap a stop. **Trace a note** — search up to three flavours and see which origins, processes, roasts or brewing faults they point to.
+- **Input:** what the barista types or taps. **Output:** none. It never reads or changes the brew session, plan or history.
+- **← Prev:** naming what was tasted. **→ Next:** optional; the brew loop does not depend on it.
+- *On the page: no source list, evidence rating, café address or blend tracking (Joseph, 2026-12). Sources live in `Intelligence/Taste-Guide-Sources.md`.*
+
+### 07 · Community
 - **Purpose:** Surface reference points — similar coffees, successful community recipes, and **your previous brews** (personal history). Complements, never replaces, the AI.
 - **Interaction:** Browse; optionally borrow a recipe into a new brew.
 - **Input:** current coffee + stored history. **Output:** a seed for the next brew.
@@ -201,6 +216,7 @@ Each: **Purpose · Interaction · Input · Output · ← prev · → next.**
 - **Radar central** — the hinge. Coffee informs it; Recipe/Reflection/Community express its consequences. Goal folded in as presets so the user tunes rather than starts blank.
 - **Recipe after Radar** — the strategy lands as one committed, equipment-compatible plan. Detail is a *state*, not a separate block.
 - **Reflection after the brew** — observation before interpretation; diagnosis is the output panel of the same section, so cause and effect sit together.
+- **Taste Guide after Reflection** — the moment a barista has a flavour in mind is the moment to look it up. It is optional and carries no session state.
 - **Community last** — widest, least prescriptive, lightest weight; closes the loop by seeding the next brew.
 
 Through-line: **log → understand → strategy → plan → reflect → improve.** Each step is a prerequisite for the next — which is why the flow is linear and no two steps share primary weight.

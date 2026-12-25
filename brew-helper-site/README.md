@@ -58,6 +58,15 @@ the fifth hands the scene off to the interactive flavour wheel.
 | 4 | Brew Plan        | completed carafe          | committed recipe, step "why", Save / Start timer          |
 | 5 | After the Brew   | → scene fades out         | **flavour wheel** + sliders, tasting notes, Diagnose, Apply |
 
+### Taste Guide
+
+Between After the Brew and Community: a flavour map, a processing line map and a
+note tracer. Reference only; it never touches the brew session.
+
+- `assets/taste/taste.js` — content and behaviour (add café picks under `PLACES`).
+- `assets/taste/taste.css` — styles, all scoped to `#taste-guide`.
+- `assets/taste/world.js` — country outlines (Natural Earth), loaded only when the section is near.
+
 Below the story, Community and the design-system appendix render normally on the
 warm-paper background (no scene).
 

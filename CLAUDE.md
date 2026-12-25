@@ -103,7 +103,7 @@ Deploy: merging to `main` on GitHub deploys automatically (`.github/workflows/de
 ### IA sync rule
 The information architecture is shared across: `Dashboard/Brew-Helper-Wireframe-Spec.md`, `Dashboard/Brew-Helper-Layout-Rationale.md`, `Dashboard/Brew-Helper-Wireframe-v2.html`, `Dashboard/Brew-Helper-Wireframe.html`, `Design System/Component-Inventory.md`. Whenever the IA changes, update all of them in the same pass. Promoting or deprecating a principle likewise updates `Intelligence/Interpretation-Heuristics.md`.
 
-Current model: **6 sections** — New Brew → Coffee → Radar → Recipe → Reflection → Community.
+Current model: **7 sections** — New Brew → Coffee → Radar → Recipe → Reflection → Taste Guide (reference) → Community.
 
 ---
 

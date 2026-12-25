@@ -133,7 +133,7 @@ svg .center{fill:var(--line3)}
 <body>
 <div class="rig">
   <h1>BREW HELPER — LOW-FIDELITY WIREFRAME</h1>
-  <p class="note">Six sections, grayscale, box-only. A structured intake opens the flow; merged sections use state + disclosure, not extra scroll. Click <i>AI read</i>, any recipe <i>WHY</i>, or the diagnosis to see progressive disclosure. Shown at three breakpoints — the hierarchy never changes, only its arrangement.</p>
+  <p class="note">Seven sections, grayscale, box-only. A structured intake opens the flow; merged sections use state + disclosure, not extra scroll. Click <i>AI read</i>, any recipe <i>WHY</i>, or the diagnosis to see progressive disclosure. Shown at three breakpoints — the hierarchy never changes, only its arrangement.</p>
   <div class="viewport-tabs">
     <a href="#desktop">▭ Desktop 1280</a>
     <a href="#tablet">▢ Tablet 768</a>
@@ -311,9 +311,23 @@ function spine(){
     </div>
     ${conn}
 
-    <!-- 06 COMMUNITY -->
+    <!-- 06 TASTE GUIDE (reference) -->
     <div class="section">
-      ${seclabel('06','COMMUNITY','light · reference')}
+      ${seclabel('06','TASTE GUIDE','light · reference')}
+      <div class="card">
+        <div class="goal-row" style="margin-bottom:14px"><span class="chip sel"><span class="o"></span>Map</span><span class="chip"><span class="o"></span>Processing</span><span class="chip"><span class="o"></span>Trace a note</span></div>
+        <div class="radar-grid">
+          <div class="thumb" style="min-height:200px">map · or process line · or note search with threads to causes</div>
+          <div class="stack"><div class="line m"></div><div class="line l"></div><div class="line s"></div></div>
+        </div>
+      </div>
+      <div class="hint" style="text-align:center;margin-top:8px">optional look-up — never changes the brew session</div>
+    </div>
+    ${conn}
+
+    <!-- 07 COMMUNITY -->
+    <div class="section">
+      ${seclabel('07','COMMUNITY','light · reference')}
       <div class="g-3">
         ${[['Similar coffees'],['Most successful recipes'],['Your previous brews']].map(function(c){return `
         <div class="card" style="padding:14px">

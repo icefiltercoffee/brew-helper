@@ -87,6 +87,14 @@ Anchors (per Visual Principles): **Bean Card**, **Extraction Radar**, **Recipe C
 - **Used in:** Reflection section (output panel), history entries.
 - **Folder:** `/Cards`
 
+### 8b. Taste Guide  · reference
+- **Responsibility:** Trace a flavour to its likely cause. Teaches; never advises on the current brew.
+- **Anatomy:** three tabs over one card — **Map** (country outlines, labels, region jumps, zoom, country panel with flavours and café picks) · **Processing** (line map from cherry to cup, detail panel, notes, cup shift, faults) · **Trace a note** (search with up to three flavours, threads to causes, answer panel, all flavours by family).
+- **States:** map: country selected · labels hidden when crowded; processing: all lines · one line · one stop; tracer: empty · matching · no match · traced.
+- **Links:** a flavour opens the tracer; a cause opens the map or its process line.
+- **Never shows:** source lists, evidence ratings, café addresses or blends (Joseph, 2026-12).
+- **Used in:** Taste Guide section. **Code:** `brew-helper-site/assets/taste/`. **Folder:** `/Cards`, `/Charts` (map, line, threads)
+
 ### 9. Community Card
 - **Responsibility:** Surface an external/reference item — a similar coffee, a successful community recipe, or a previous brew.
 - **Anatomy:** compact list item · label group header (Similar coffees / Most successful / Your previous brews) · view/borrow action.
@@ -172,6 +180,7 @@ Navigation ─ Search Bar ─ Section Header ─ Button ─ Chip ─ Tag ─ Fie
         ├─ Extraction Radar ── Chip (presets)     (Radar section)
         ├─ Strategy Context ── Recipe Card ── Equipment Card   (Recipe section)
         ├─ Feedback Card ──── Diagnosis Card       (Reflection section)
+        ├─ Taste Guide ── Chip · Tag · Button      (Taste Guide section)
         └─ Community Card ×3                        (Community section)
 ```
 
@@ -179,4 +188,4 @@ Cards compose from primitives; sections compose from cards. Nothing reaches acro
 
 ---
 
-*17 components (incl. Brew Intake + Field/Select). Anchors carry weight; primitives carry consistency. Build specs per folder next.*
+*18 components (incl. Brew Intake, Field/Select and Taste Guide). Anchors carry weight; primitives carry consistency. Build specs per folder next.*
