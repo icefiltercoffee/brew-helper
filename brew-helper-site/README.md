@@ -66,6 +66,7 @@ note tracer. Reference only; it never touches the brew session.
 - `assets/taste/taste.js` — content and behaviour (add café picks under `PLACES`).
 - `assets/taste/taste.css` — styles, all scoped to `#taste-guide`.
 - `assets/taste/world.js` — country outlines (Natural Earth), loaded only when the section is near.
+- `assets/cafe/cafe.js` / `cafe.css` — café menu labels (positions under `SPOT`), the site menu and the pour line.
 
 Below the story, Community and the design-system appendix render normally on the
 warm-paper background (no scene).

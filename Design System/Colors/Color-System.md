@@ -17,7 +17,7 @@
 /* Ink — warm espresso greys */
 --ink:    #2B2620;   /* primary text */
 --ink-2:  #6A6055;   /* secondary */
---ink-3:  #9B8F80;   /* labels / microcopy */
+--ink-3:  #7D7263;   /* labels / microcopy */
 --ink-inv:#FBF7F0;   /* text on dark */
 
 /* Accent — roasted terracotta (the ONE interactive colour) */

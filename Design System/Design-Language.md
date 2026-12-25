@@ -33,7 +33,7 @@ Warm neutrals carry the interface. **One** accent means "interactive." Semantics
 | Border strong | `--border-strong` | `#D9CDB8` | Control borders, emphasis |
 | Ink | `--ink` | `#2B2620` | Primary text (warm espresso) |
 | Ink-2 | `--ink-2` | `#6A6055` | Secondary text |
-| Ink-3 | `--ink-3` | `#9B8F80` | Labels, microcopy |
+| Ink-3 | `--ink-3` | `#7D7263` | Labels, microcopy |
 | **Accent** | `--accent` | `#B65E36` | Interactive — roasted terracotta |
 | Accent strong | `--accent-strong` | `#9C4E2A` | Hover / pressed |
 | Accent soft | `--accent-soft` | `#F0DED0` | Tints, fills |
