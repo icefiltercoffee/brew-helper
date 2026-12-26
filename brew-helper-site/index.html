@@ -3650,7 +3650,7 @@ function renderRecipe(){
   const format=SESSION.recipeType==='iced'?'iced':'hot';
   const adaptation=format==='iced'&&!/iced/i.test(`${plan.inspiration?.name||''} ${plan.inspiration?.full||''}`)?' adapted for ice':'';
   const strategyLine=PLATFORM_REC&&PLATFORM_REC.narrative&&PLATFORM_REC.narrative.strategyLine||`We're optimising ${AX.map((a,i)=>({name:a.key,value:vals[i]})).sort((a,b)=>b.value-a.value).slice(0,2).map(x=>x.name).join(' and ')}.`;
-  set('recipeStrategy',`A ${format} plan inspired by ${htmlEsc(inspiration)}${adaptation}, using ${htmlEsc(plan.mechanism)} for your ${htmlEsc(SESSION.brewer||'your brewer')} and ${htmlEsc(SESSION.grinder||'your grinder')}. ${htmlEsc(decision.decision)} ${htmlEsc(strategyLine.replace(/^We're optimising\s*/i,''))}`);
+  set('recipeStrategy',`A ${format} plan inspired by ${htmlEsc(inspiration)}${adaptation}, using ${htmlEsc(plan.mechanism)} for your ${htmlEsc(SESSION.brewer||'brewer')} and ${htmlEsc(SESSION.grinder||'grinder')}. ${htmlEsc(decision.decision)} ${htmlEsc(strategyLine.replace(/^We're optimising\s*/i,''))}`);
   const assumptionText=SESSION.assumptions&&SESSION.assumptions.length?` <strong>Assumptions:</strong> ${SESSION.assumptions.map(htmlEsc).join(' ')}`:'';
   set('whyRecipe',`<p>${htmlEsc(decision.why)} The source recipe contributes its ${htmlEsc(plan.mechanism)}, while incompatible brewer-specific numbers are recalculated for this setup. Expected result: ${decision.expected.map(htmlEsc).join(' and ')}.${assumptionText}</p>`);
   const steps=$('#steps');
