@@ -21,32 +21,28 @@
     const w = svg.clientWidth, h = svg.clientHeight; C = null; svg.innerHTML = '';
     if (!box.open || !pours.length || w < 100 || h < 70) return;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    const pad = parseFloat(getComputedStyle(el('foot')).paddingLeft), rate = h > 150 ? (h > 220 ? 26 : 16) : 0;
-    const L = pad + 34, R = w - pad - 6, base = h - 22, B = rate ? base - rate - 32 : base, T = 30, win = PLAN_FINISH();
+    const pad = parseFloat(getComputedStyle(el('foot')).paddingLeft), rate = h > 150 ? (h > 220 ? 22 : 14) : 0, big = h > 220 ? 21 : 17;
+    const L = pad, R = w - pad, base = h - 22, B = rate ? base - rate - 32 : base, T = 24 + big, win = PLAN_FINISH();
     const end = Math.max(win ? win[1] : 0, TIMER.steps.at(-1).at, pours.at(-1).end), X = t => L + Math.min(Math.max(t, 0), end) / end * (R - L), Y = g => B - g / total * (B - T);
     const pts = [[0, 0]]; for (const p of pours) pts.push([p.at, p.from], [p.end, p.g]); pts.push([end, total]);
     const path = a => a.map(([t, g], i) => (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(g).toFixed(1)).join('');
     const every = [15, 30, 60, 120].find(s => end / s * 46 < R - L) || 180;
-    let out = `<defs><linearGradient id="barFill" x1="0" y1="${T}" x2="0" y2="${B}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#F29363" stop-opacity=".5"/><stop offset="1" stop-color="#F29363" stop-opacity=".12"/></linearGradient></defs>
-      <path class="axis" d="M${L} ${T - 6}V${B}H${R}"/>`;
-    let last = B + 4; // marks at the plan's own weights; one that would touch its neighbour is left out
-    for (const g of [total, ...pours.map(p => p.g).reverse(), 0].filter((g, i, a) => a.indexOf(g) === i).sort((a, b) => a - b)) {
-      const y = Y(g); if (g && last - y < 17 && g !== total) continue; last = y;
-      out += `<path class="tick" d="M${L} ${y}h6"/><text x="${L - 8}" y="${y + 5}" text-anchor="end">${g}</text>`;
-    }
+    // The same coffee fill, line and dots as the recipe's own pour chart.
+    let out = `<defs><linearGradient id="barFill" x1="0" y1="${T}" x2="0" y2="${B}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D9A882"/><stop offset="1" stop-color="#9C6248"/></linearGradient></defs>
+      <path class="plan" d="${path(pts)}V${B}H${L}Z"/><path class="fill"/><path class="axis" d="M${L} ${B}H${R}"/><path class="line" d="${path(pts)}"/><path class="aim"/>`;
     for (let t = 0; t <= end; t += every) out += `<path class="tick" d="M${X(t)} ${base}v-5"/><text x="${X(t)}" y="${base + 18}" text-anchor="${t ? X(t) > R - 14 ? 'end' : 'middle' : 'start'}">${fmt(t)}</text>`;
-    out += `<path class="plan" d="${path(pts)}"/><path class="fill"/><path class="done"/><path class="aim"/>`;
-    if (rate) out += `<path class="axis" d="M${L} ${base}H${R}"/><text x="${L - 8}" y="${base - rate / 2 + 5}" text-anchor="end">${POUR_RATE}</text>`
+    if (rate) out += `<path class="axis" d="M${L} ${base}H${R}"/>`
       + pours.map(p => `<rect class="rate" x="${X(p.at)}" y="${base - rate}" width="${Math.max(2, X(p.end) - X(p.at))}" height="${rate}"/><rect class="rate-on" x="${X(p.at)}" y="${base - rate}" width="0" height="${rate}"/>`).join('');
-    svg.innerHTML = out + `<path class="mark"/><path class="flag"/><circle class="dot" r="5"/><text class="name w" x="${pad}" y="12">Weight (g)</text>`
-      + (rate ? `<text class="name f" x="${pad}" y="${base - rate - 6}">Planned flow (g/s)</text>` : '');
-    C = { X, Y, T, B, L, base, end, pts, path, q: s => svg.querySelector(s), on: [...svg.querySelectorAll('.rate-on')] };
+    svg.innerHTML = out + `<path class="mark"/>`
+      + pours.map(p => `<circle class="knob" cx="${X(p.end)}" cy="${Y(p.g)}" r="6"/><text class="g" style="font-size:${big}px" x="${Math.min(R - big * 1.2, Math.max(L + big * .95, X(p.end)))}" y="${Y(p.g) - 13}" text-anchor="middle">${p.g}g</text>`).join('')
+      + `<circle class="dot" r="6"/><text class="name" x="${pad}" y="11">Weight</text>` + (rate ? `<text class="name" x="${pad}" y="${base - rate - 8}">Planned flow, ${POUR_RATE} g/s</text>` : '');
+    C = { X, Y, B, L, base, rate, end, pts, path, q: s => svg.querySelector(s), on: [...svg.querySelectorAll('.rate-on')] };
   }
   function moveChart(t, now, aim) {
     if (!C) return;
     const at = Math.min(Math.max(t, 0), C.end), x = C.X(at), y = C.Y(now), done = [...C.pts.filter(p => p[0] < at), [at, now]];
-    const d = C.path(done); C.q('.done').setAttribute('d', done.length > 1 ? d : ''); C.q('.fill').setAttribute('d', done.length > 1 ? `${d}V${C.B}H${C.L}Z` : '');
-    C.q('.mark').setAttribute('d', `M${x} ${C.T - 8}V${C.base}`); C.q('.flag').setAttribute('d', `M${x - 5} ${C.T - 15}h10l-5 7z`);
+    const d = C.path(done); C.q('.fill').setAttribute('d', done.length > 1 ? `${d}V${C.B}H${C.L}Z` : '');
+    C.q('.mark').setAttribute('d', `M${x} ${y}V${C.B}` + (C.rate ? `M${x} ${C.base - C.rate}V${C.base}` : ''));
     C.q('.dot').setAttribute('cx', x); C.q('.dot').setAttribute('cy', y);
     C.q('.aim').setAttribute('d', aim ? `M${C.L} ${C.Y(aim.g)}H${C.X(aim.end)}` : '');
     C.on.forEach((r, i) => r.setAttribute('width', Math.max(0, C.X(Math.min(at, pours[i].end)) - C.X(pours[i].at))));
