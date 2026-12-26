@@ -27,8 +27,8 @@
     const pts = [[0, 0]]; for (const p of pours) pts.push([p.at, p.from], [p.end, p.g]); pts.push([end, total]);
     const path = a => a.map(([t, g], i) => (i ? 'L' : 'M') + X(t).toFixed(1) + ' ' + Y(g).toFixed(1)).join('');
     const every = [15, 30, 60, 120].find(s => end / s * 46 < R - L) || 180;
-    // The same coffee fill, line and dots as the recipe's own pour chart.
-    let out = `<defs><linearGradient id="barFill" x1="0" y1="${T}" x2="0" y2="${B}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#D9A882"/><stop offset="1" stop-color="#9C6248"/></linearGradient></defs>
+    // The same shape and dots as the recipe's own pour chart, in espresso.
+    let out = `<defs><linearGradient id="barFill" x1="0" y1="${T}" x2="0" y2="${B}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6B5D50"/><stop offset="1" stop-color="#2B2620"/></linearGradient></defs>
       <path class="plan" d="${path(pts)}V${B}H${L}Z"/><path class="fill"/><path class="axis" d="M${L} ${B}H${R}"/><path class="line" d="${path(pts)}"/><path class="aim"/>`;
     for (let t = 0; t <= end; t += every) out += `<path class="tick" d="M${X(t)} ${base}v-5"/><text x="${X(t)}" y="${base + 18}" text-anchor="${t ? X(t) > R - 14 ? 'end' : 'middle' : 'start'}">${fmt(t)}</text>`;
     if (rate) out += `<path class="axis" d="M${L} ${base}H${R}"/>`
@@ -58,36 +58,30 @@
     const done = TIMER.finish != null, live = BREW_TRACE.started, win = PLAN_FINISH(), now = live ? poured(Math.max(0, t)) : 0;
     const p = pours.filter(p => p.at <= Math.max(0, t)).pop(), busy = live && !done && t >= 0 && p && now < p.g - .01;
     const window_ = win ? win[0] ? `${fmt(win[0])}–${fmt(win[1])}` : fmt(win[1]) : '';
-    let say, big, words = false, ending = false, second = ['', ''], aim = null;
-    const lead = s => htmlEsc(s.label.split(/\s+—\s+/)[0]) + ', up to';
+    const lead = s => htmlEsc(s.label.split(/\s+—\s+/)[0]), grams = g => unit(Math.round(g), 'g');
+    const scale = ['~' + grams(now), 'Scale now'], close = [[grams(now), 'Water in'], ...(window_ ? [[window_, done ? 'Planned finish' : 'Finish']] : [])];
+    let say, reads, ending = false, aim = null;
     if (done) {
       const off = win ? TIMER.finish > win[1] ? `${Math.round(TIMER.finish - win[1])}s over plan` : win[0] && TIMER.finish < win[0] ? `${Math.round(win[0] - TIMER.finish)}s ahead of plan` : 'Right on plan' : '';
-      say = off ? `Finished. ${off}` : 'Finished'; big = fmt(TIMER.finish); ending = true; second = window_ ? [window_, 'Planned finish'] : ['', ''];
+      say = off ? `Finished. ${off}` : 'Finished'; ending = true; reads = close;
     } else if (!live || t < 0) {
-      const f = TIMER.steps.filter(s => s.at === 0).pop() || TIMER.steps[0], g = stepGrams(f), ice = TIMER.steps.find(s => /ice to/i.test(s.label));
-      say = ice ? 'Ice in, then bloom up to' : g ? lead(f) : 'First'; big = g ? unit(g, 'g') : name(f); words = !g; aim = pours[0];
-      second = [live ? unit(Math.ceil(-t), 's') : fmt(0), 'Start in'];
-    } else if (busy) { say = lead(TIMER.steps.find(s => s.at === p.at && stepGrams(s) === p.g) || cur); big = unit(p.g, 'g'); aim = p; second = [secs(Math.ceil((p.g - now) / POUR_RATE)), 'Stop in']; }
-    else if (cur && !stepGrams(cur) && cur.label !== 'Drawdown' && (!nx || t < cur.at + 6)) { say = 'Now'; big = name(cur); words = true; ending = !nx; second = nx ? [secs(Math.ceil(nx.at - t)), 'Next in'] : window_ ? [window_, 'Finish'] : [fmt(t), 'Time']; }
-    else if (nx) { const g = stepGrams(nx); say = g ? 'Next pour in' : `${name(nx)} in`; big = secs(Math.ceil(nx.at - t)); second = g ? [unit(g, 'g'), 'Then pour to'] : ['', '']; }
-    else { say = 'Let it drain'; big = fmt(t); ending = true; second = window_ ? [window_, 'Finish'] : ['', '']; }
+      const f = TIMER.steps.filter(s => s.at === 0).pop() || TIMER.steps[0], g = stepGrams(f);
+      say = TIMER.steps.some(s => /ice to/i.test(s.label)) ? 'Ice in, then bloom' : g ? lead(f) : name(f); aim = pours[0];
+      reads = [scale, ...(g ? [[grams(g), 'Pour to']] : []), [live ? unit(Math.ceil(-t), 's') : fmt(0), 'Start in']];
+    } else if (busy) { say = lead(TIMER.steps.find(s => s.at === p.at && stepGrams(s) === p.g) || cur); aim = p; reads = [scale, [grams(p.g), 'Pour to'], [secs(Math.ceil((p.g - now) / POUR_RATE)), 'Stop in']]; }
+    else if (cur && !stepGrams(cur) && cur.label !== 'Drawdown' && (!nx || t < cur.at + 6)) { say = name(cur); ending = !nx; reads = nx ? [scale, [secs(Math.ceil(nx.at - t)), 'Next in']] : close; }
+    else if (nx) { const g = stepGrams(nx); say = g ? 'Wait for the next pour' : `Wait, then ${name(nx).toLowerCase()}`; reads = [scale, ...(g ? [[grams(g), 'Pour to']] : []), [secs(Math.ceil(nx.at - t)), 'Start in']]; }
+    else { say = 'Let it drain'; ending = true; reads = close; }
 
-    const water = busy || t < 0 || !live;
-    box.classList.toggle('pour', water && !done);
-    el('clock').textContent = fmt(done ? TIMER.finish : t);
-    // Once the big number is the clock, the small one would only repeat it.
-    el('clock').style.visibility = ending && !words ? 'hidden' : '';
-    put(el('say'), say); put(el('num'), big); el('num').classList.toggle('words', words);
-    const [a, b] = box.querySelectorAll('.bar-read');
-    put(a.children[0], unit(Math.round(now), 'g')); put(a.children[1], ending || done ? 'Water in' : 'Scale now, about');
-    put(b.children[0], second[0]); put(b.children[1], second[1]); b.style.visibility = second[0] ? '' : 'hidden';
+    put(el('say'), say); put(el('num'), fmt(done ? TIMER.finish : Math.max(0, t)));
+    put(el('reads'), reads.map(([v, l]) => `<div class="bar-read"><b>${v}</b><span>${l}</span></div>`).join('')); el('reads').classList.toggle('three', reads.length > 2);
 
     const wasEnd = !el('end').hidden; el('end').hidden = !ending; el('next').hidden = ending;
-    if (ending) { const go = el('go'); put(go, done ? 'Taste and debrief' : finishWord()); go.dataset.do = done ? 'taste' : 'finish'; }
+    if (ending) { const go = el('go'); put(go, done ? 'Taste and debrief' : 'Stop'); go.dataset.do = done ? 'taste' : 'finish'; }
     else put(el('next'), nx ? `<span>Next</span>${fmt(nx.at)}&ensp;${name(nx)}` : `<span>Next</span>${window_ ? `Drain, finish ${win[0] ? '' : 'by '}${window_}` : 'Let it drain'}`);
     if (wasEnd !== ending) drawChart();
     const hold = box.querySelector('[data-do=hold]'); hold.hidden = done; put(hold, TIMER.running ? 'Pause' : live ? 'Resume' : 'Start');
-    const key = say + (water ? big : ''); if (key !== said) { said = key; el('live').textContent = `${say} ${el('num').textContent}`; } // spoken once per instruction
+    const key = say + (aim ? aim.g : ''); if (key !== said) { said = key; el('live').textContent = el('say').textContent + (aim ? `, pour to ${aim.g} grams` : ''); } // spoken once per instruction
     moveChart(done ? TIMER.finish : t, now, aim);
   }
 
