@@ -28,8 +28,95 @@ Guatemala:{lead:'Volcanic valleys taste of chocolate and spice. The high, non-vo
 Panama:{lead:'Known for Geisha. Here the variety is the main clue.',regions:[
  ['Boquete, washed Geisha',['Jasmine','Bergamot','Peach']],['Volcán, washed Geisha',['Bergamot','Jasmine','Lemon','Cocoa']]]},
 Indonesia:{lead:`Deep, earthy and low in acidity. ${how('Wet-hulled','Wet hulling')} does much of that work.`,regions:[
- ['Sumatra',['Earthy','Cedar','Tobacco','Spice']],['Gayo, Aceh',['Cranberry','Citrus','Black tea'],'Lighter and higher toned.'],['Toraja, Sulawesi',['Strawberry','Dark chocolate','Walnut'],'Less earthy, creamy body.'],['Java',['Syrupy'],'Full body, mellow acidity.']]}
+ ['Sumatra',['Earthy','Cedar','Tobacco','Spice']],['Gayo, Aceh',['Cranberry','Citrus','Black tea'],'Lighter and higher toned.'],['Toraja, Sulawesi',['Strawberry','Dark chocolate','Walnut'],'Less earthy, creamy body.'],['Java',['Syrupy'],'Full body, mellow acidity.']]},
+Mexico:{lead:'Mild, sweet and balanced, with chocolate and nut. High-grown Chiapas lots are brighter and more intense.',regions:[
+ ['Chiapas',['Chocolate','Nutty','Citrus','Cherry'],'Rounder body, often the brightest'],['Oaxaca',['Caramel','Orange','Floral','Hazelnut'],'Creamy body, softer acidity'],['Veracruz',['Caramel','Red fruit','Orange','Nutty'],'Delicate, usually lower grown']]},
+Honduras:{lead:'Balanced, smooth and sweet, with chocolate and caramel. The western highlands grow the most admired lots.',regions:[
+ ['Copán',['Chocolate','Caramel','Citrus'],'Creamy body, delicate acidity'],['Opalaca',['Tropical fruit','Berry','Grape'],'Fine, delicate acidity'],['Montecillos',['Peach','Citrus','Stone fruit','Caramel'],'Velvety body, bright acidity'],['El Paraíso',['Citrus','Tropical fruit','Grape'],'Smooth, creamy, floral acidity']]},
+'El Salvador':{lead:'Sweet, smooth and clean. Bourbon gives fruit and citrus; Pacamara is deeper, more savoury and floral.',regions:[
+ ['Apaneca-Ilamatepec',['Dark chocolate','Citrus','Hazelnut','Berry'],'Sweet, syrupy to medium body'],['Santa Ana',['Dark chocolate','Floral','Hazelnut','Cedar'],'Washed lots, balanced acidity'],['Chalatenango',['Dark chocolate','Cedar','Walnut','Peach'],'Lightly syrupy; one washed lot']]},
+Nicaragua:{lead:'Sweet, balanced and often full-bodied, with chocolate and stone fruit. Acidity is usually moderate.',regions:[
+ ['Jinotega',['Chocolate','Floral','Caramel','Grapefruit'],'Mild to gentle acidity'],['Matagalpa',['Cocoa','Stone fruit','Jasmine','Almond'],'Full body, gentle acidity'],['Nueva Segovia',['Chocolate','Almond','Floral','Apple'],'Full body, more floral than citrus']]},
+Peru:{lead:'Soft, balanced and gently bright, with nut, delicate chocolate and quiet fruit. Much of it is organic.',regions:[
+ ['Cajamarca',['Dark chocolate','Hazelnut','Orange','Floral'],'Round acidity, balanced body'],['Cusco',['Chocolate','Cedar','Molasses','Floral'],'Creamy body; one washed lot'],['San Martín',['Chocolate','Nutty','Caramel'],'Medium body'],['Chanchamayo',['Chocolate','Nutty','Citrus'],'Medium body, soft and sweet']]},
+Ecuador:{lead:'Specialty lots are sweet, floral and fruity. Much of the wider crop goes to instant coffee.',regions:[
+ ['Loja',['Chocolate','Citrus','Peach','Jasmine'],'Very sweet, vibrant acidity'],['Pichincha',['Cocoa','Floral','Citrus','Almond'],'Light, silky body, juicy acidity'],['Zamora Chinchipe',['Peach','Grape','Jasmine','Lemon'],'Very sweet and juicy']]},
+Bolivia:{lead:'Small volumes, all arabica and high grown. Chocolate, almond, orange and heavy florals are typical.',regions:[
+ ['Caranavi',['Cocoa','Almond','Floral','Orange'],'Syrupy body, balanced acidity'],['Samaipata',['Chocolate','Toffee','Orange','Apple'],'Silky body']]},
+Venezuela:{lead:'Sweet and balanced. Western Andean coffees lead, but most of the crop is drunk at home.',regions:[
+ ['Mérida',['Floral','Orange','Caramel'],'One anaerobic washed lot']]},
+Jamaica:{lead:'Round, full and low in acidity. Mist slows ripening in the Blue Mountains and gives denser beans.',regions:[
+ ['Blue Mountain',['Chocolate','Orange','Floral'],'Low acidity, silky and balanced']]},
+'Dominican Rep.':{lead:'Classic Caribbean cup: full body, quiet acidity, chocolate and nut. Uneven processing can add mustiness.',regions:[
+ ['Cibao',['Nutty','Earthy'],'Full body, low acidity'],['Jarabacoa',['Cocoa','Nutty','Raspberry'],'Velvety; raspberry from a honey lot'],['San José de Ocoa',['Hazelnut','Caramel','Orange','Floral'],'Lightly creamy; one reviewed lot']]},
+Haiti:{lead:'Low-toned, sweet and smooth, with cocoa and nut. Most of the crop is dry-processed and drunk locally.',regions:[
+ ['Thiotte',['Caramel','Walnut','Pear'],'Delicate body, brisk acidity'],['Dondon',['Almond','Cocoa','Orange'],'Washed; round acidity'],['Blue Pine Forest',['Hazelnut','Cocoa','Cedar'],'Washed; velvety, gentle acidity']]},
+Cuba:{lead:'About 60% arabica and 40% robusta. Traditionally roasted dark and brewed as strong, sweet espresso.',regions:[
+ ['Guantánamo',['Tobacco','Spice','Hazelnut','Dark chocolate'],'One peaberry lot']]},
+'Puerto Rico':{lead:'Soft, sweet Caribbean style with chocolate, nut and orange. Hurricane Maria badly damaged production in 2017.',regions:[
+ ['Yauco',['Chocolate','Cedar','Berry','Orange'],'Sweet; reviewed lot had some mustiness'],['Adjuntas',['Floral','Orange','Honey','Cocoa'],'Soft, sweet acidity'],['Utuado',['Dark chocolate','Nutty','Apple'],'Brisk acidity, smooth']]},
+Hawaii:{lead:'Smooth, sweet and mild. Low growing altitudes generally keep the acidity soft.',regions:[
+ ['Kona',['Milk chocolate','Caramel','Floral'],'Silky body, delicate'],['Ka’u',['Floral','Stone fruit','Citrus','Chocolate'],'Richer and more complex than Kona'],['Maui',['Nutty','Caramel','Citrus'],'Smooth and approachable'],['Kauai',['Cocoa','Peach','Almond','Grapefruit'],'Soft body; one washed lot']]},
+Tanzania:{lead:'Sweetly tart washed arabica with citrus, honey and dark fruit. Northern cups run brighter, southern ones softer.',regions:[
+ ['Kilimanjaro',['Lemon','Berry','Floral','Nutty'],'Medium body, soft round acidity'],['Arusha',['Red fruit','Dark chocolate','Orange'],'Syrupy body, juicy acidity'],['Mbeya',['Red fruit','Floral','Honey','Dark chocolate'],'Bright acidity'],['Ruvuma',['Blackcurrant','Citrus','Peach','Honey'],'Lively acidity, smooth body']]},
+Uganda:{lead:'Mostly robusta, nutty and chocolatey with spice. Mountain arabica is fruitier, with citrus and chocolate.',regions:[
+ ['Mount Elgon',['Winey','Citrus','Raisin','Dark chocolate'],'Washed arabica, syrupy body'],['Rwenzori',['Dried fruit','Peach','Lemon','Chocolate'],'Often natural, full syrupy body'],['West Nile',['Orange','Floral','Caramel','Chocolate'],'Arabica, juicy body, spicy finish'],['Lake Victoria Crescent',['Tropical fruit','Floral','Chocolate','Caramel'],'Robusta, nutty with a spicy finish']]},
+'Dem. Rep. Congo':{lead:'Kivu and Ituri arabica is sweet, citrusy and fruity. Robusta also grows here, often nutty and cocoa-like.',regions:[
+ ['Ituri',['Blackcurrant','Grapefruit','Prune','Sugarcane'],'Balanced body and acidity'],['North Kivu',['Tropical fruit','Lemon','Honey','Blackberry'],'Medium body, citrus acidity'],['South Kivu',['Floral','Orange','Apple','Caramel'],'Brisk acidity'],['Ruzizi',['Lemon','Tropical fruit','Melon'],'Medium body']]},
+Malawi:{lead:'Soft, balanced washed arabica, with stone fruit and chocolate in the north and spice further south.',regions:[
+ ['Misuku Hills',['Caramel','Raisin','Citrus','Chocolate'],'Sweet, medium to tart acidity'],['Phoka Hills',['Peach','Red fruit','Toffee','Milk chocolate'],'Washed, juicy'],['Zomba',['Cedar','Cocoa','Spice'],'Lightly syrupy, soft acidity']]},
+Zambia:{lead:'Clean, balanced washed arabica with citrus fruit, cocoa and caramel. Body is medium to full.',regions:[
+ ['Northern Province',['Cocoa','Caramel','Hazelnut','Grapefruit'],'Hazelnut and grapefruit from naturals']]},
+Zimbabwe:{lead:'Balanced, medium-bodied arabica from the Eastern Highlands, with bright berry or citrus acidity and chocolate.',regions:[
+ ['Chipinge',['Cherry','Strawberry','Chocolate','Nutty'],'Washed, light silky body in one lot'],['Honde Valley',['Red fruit','Cranberry'],'Rounded body, bright acidity']]},
+Cameroon:{lead:'Mostly robusta, full-bodied and nutty. Washed highland arabica from the north-west shows berry and chocolate.',regions:[
+ ['Oku',['Blackberry','Cocoa','Caramel','Lemon'],'Fully washed arabica'],['Boyo',['Dark chocolate','Red fruit'],'Washed arabica, good body']]},
+"Côte d'Ivoire":{lead:'Mainly robusta: heavy body, low acidity, with cocoa, nutty and earthy flavours.'},
+Madagascar:{lead:'Mostly robusta, smoother than most. Scarce highland arabica can show hazelnut, lime and chocolate.'},
+Angola:{lead:'Mainly robusta, described as earthy, with chocolate and hazelnut, and smoother than most robusta.'},
+Guinea:{lead:'Almost all robusta, earthy and bittersweet. Ziama-Macenta robusta is sweeter, brighter and less bitter.'},
+Togo:{lead:'Mainly robusta, much of it the old Niaouli type: bold, earthy and low in acidity.'},
+'Sierra Leone':{lead:'Mainly robusta, full-bodied with chocolate and citrus. Rare native stenophylla tastes closer to good arabica.'},
+Liberia:{lead:'Mostly robusta, though known for liberica. The cup is described as bold, woody and slightly smoky.'},
+'Central African Rep.':{lead:'A small robusta producer whose output has fallen sharply. No reliable published tasting notes were found.'},
+Gabon:{lead:'A tiny robusta producer, with revival work in Haut-Ogooué. No reliable published tasting notes were found.'},
+Ghana:{lead:'Mainly low-grown robusta: full body, low acidity and earthy, with chocolate and peanut butter.'},
+Nigeria:{lead:'Mostly robusta. Highland arabica from Taraba and Cross River is scarce and has no settled flavour profile.'},
+Mozambique:{lead:'Small, young arabica origin, sweet and balanced with soft citrus. Native racemosa also grows, tasting herbal and bittersweet.',regions:[
+ ['Gorongosa',['Walnut','Lemon','Toast'],'Sweet, balanced, soft citrus acidity']]},
+'S. Sudan':{lead:'Mostly known for robusta: aromatic and mild, with woody flavours and a balanced body.',regions:[
+ ['Yei',['Cereal','Woody'],'Wet-processed robusta, silky body']]},
+Yemen:{lead:'Sun-dried in the whole fruit: winey, spiced and full-bodied, with dried fruit, chocolate and some rustic earth.',regions:[
+ ['Haraaz',['Blackcurrant','Spice','Dark chocolate','Floral'],'Full body, natural process'],['Bani Matar (Matari)',['Date','Spice','Tobacco','Cocoa'],'Rustic, deeply bittersweet']]},
+India:{lead:'Shade-grown arabica is sweet, clean and gentle in acidity; India also grows highly regarded washed robusta.',regions:[
+ ['Chikmagalur',['Grapefruit','Citrus','Floral','Winey'],'Bright Sln 9 estate lot'],['Coorg',['Orange','Nutty','Cedar','Chocolate'],'Medium body, low acidity'],['Malabar coast (monsooned)',['Tobacco','Dark chocolate','Earthy','Spice'],'Heavy body, monsooned after drying']]},
+Vietnam:{lead:'About 95% robusta; the small arabica crop from the Da Lat highlands is mild, sweet and chocolatey.',regions:[
+ ['Da Lat (Cau Dat)',['Dark chocolate','Hazelnut','Peach','Apple'],'Arabica, gentle to medium acidity']]},
+Laos:{lead:'Mostly robusta by volume; the arabica is mild, low in acidity and tea-like, with walnut and cocoa.',regions:[
+ ['Bolaven Plateau (Paksong)',['Walnut','Caramel','Cocoa','Tobacco'],'Mild body, washed arabica']]},
+Thailand:{lead:'Northern highland arabica: sweet and cocoa-led with citrus, shaped strongly by honey and natural processing.',regions:[
+ ['Doi Chang, Chiang Rai',['Dark chocolate','Orange','Strawberry','Honey'],'Tasted as espresso'],['Doi Pangkhon, Chiang Rai',['Toffee','Cocoa','Apple'],'Washed; naturals are spicier'],['Chiang Mai',['Cocoa','Citrus','Floral'],'Gentle acidity, black honey process']]},
+Myanmar:{lead:'Shan State naturals are sweet, syrupy and berry-led; washed lots are brighter and more floral.',regions:[
+ ['Ywangan, Shan State',['Berry','Citrus','Floral','Chocolate'],'Creamy to syrupy; natural and washed']]},
+China:{lead:'Mostly Catimor arabica: cocoa, nut and caramel are common, but variety and processing change the cup greatly.',regions:[
+ ['Baoshan',['Dark chocolate','Cherry','Almond','Grapefruit'],'Washed Geisha; full, syrupy body'],['Lincang',['Dark chocolate','Lemon','Almond'],'Honey-process Catimor, tasted as espresso']]},
+Philippines:{lead:'Grows arabica, robusta, liberica and excelsa; highland arabica is fruity with cocoa, while liberica barako is bold.',regions:[
+ ['Benguet',['Cocoa','Tropical fruit','Citrus','Cedar'],'Syrupy; often anaerobic or natural'],['Davao del Sur',['Almond','Toffee','Lemon','Cedar'],'Brisk acidity, honey process'],['Sultan Kudarat',['Nutty','Caramel','Cocoa'],'Medium-roast arabica'],['Batangas (barako)',['Berry','Chocolate','Floral','Spice'],'Liberica']]},
+'Timor-Leste':{lead:'Mostly washed arabica, including the local Timor Hybrid: brighter and lighter-bodied than Indonesia’s wet-hulled coffees.',regions:[
+ ['Ermera (Letefoho)',['Apple','Floral','Milk chocolate'],'Clean, washed'],['Ermera (Aifu)',['Molasses','Tobacco'],'Low acidity, broad and deep'],['Maubisse, Ainaro',['Dark chocolate','Cedar'],'Rich body, washed']]},
+'Papua New Guinea':{lead:'Sits between earthy Sumatra and clean washed coffees: sweet, softly fruity and floral, usually with gentle acidity.',regions:[
+ ['Eastern Highlands',['Plum','Floral','Chocolate','Hazelnut'],'Gentle, round acidity; washed'],['Western Highlands',['Orange','Caramel','Cocoa','Cedar'],'Washed estate lots, satiny body'],['Jiwaka',['Tropical fruit','Cocoa','Spice','Molasses'],'Natural process, silky body']]},
+Malaysia:{lead:'Mostly liberica, about 87%, with little arabica: dense, sweet, low in brightness, often recalling jackfruit.',regions:[
+ ['Johor',['Jackfruit','Banana','Spice','Tobacco'],'Liberica; full body, natural process']]},
+Cambodia:{lead:'A small, mostly robusta crop centred on Mondulkiri; no reliable regional tasting notes were found.'},
+'Sri Lanka':{lead:'A small origin rebuilding its arabica; one exporter’s coffee is called smooth and chocolatey, little else is documented.'},
+Nepal:{lead:'Small highland arabica crop: clean, gentle and almost tea-like when washed, fruitier when fermented as a natural.',regions:[
+ ['Nuwakot',['Dark chocolate','Almond','Plum','Floral'],'Light and crisp, satiny body'],['Sindupalchowk',['Stone fruit','Apple','Floral'],'Washed, tea-like finish'],['Taplejung',['Cranberry','Citrus','Papaya'],'Creamy, anaerobic natural'],['Kavre',['Raisin','Tropical fruit','Vanilla','Citrus'],'Dense and sweet, anaerobic natural']]},
+Taiwan:{lead:'Tiny, costly arabica crop: sweet, floral and nutty, with a smooth, often syrupy body.',regions:[
+ ['Alishan, Chiayi',['Floral','Honey','Dark chocolate','Hazelnut'],'Plush to syrupy body'],['Gukeng, Yunlin',['Floral','Melon','Citrus','Hazelnut'],'Washed Typica, satiny body'],['Nantou',['Strawberry','Cocoa','Almond'],'Natural Typica, silky body']]}
 };
+// Map names that differ from the everyday name. Hawaii has a pin only: the outline is the whole United States.
+const TITLE={'Dem. Rep. Congo':'DR Congo','Dominican Rep.':'Dominican Republic','Central African Rep.':'Central African Republic','S. Sudan':'South Sudan','China':'China (Yunnan)'},title=n=>TITLE[n]||n;
 const METHODS={
 Washed:{lead:'Fruit comes off before drying, so the bean speaks for itself.',
  taste:'Acidity first, then separate, easy-to-name notes and a clean finish.',notes:['Citrus','Jasmine','Bergamot'],shift:[['More','Clarity'],['More','Floral notes'],['Less','Body']],fault:'Vinegar or rotting fruit points to fermentation that ran too long.'},
@@ -52,7 +139,7 @@ Anaerobic:{lead:'Fermented in a sealed tank without oxygen, then finished as a w
 'Co-ferment':{lead:'Fruit, spice or another ingredient ferments with the coffee at the farm.',
  taste:'One very obvious fruit, often exactly the one that was added.',notes:['Strawberry','Tropical fruit','Candy'],shift:[['More','Aroma'],['More','Sweetness'],['Less','Origin character']],fault:'Boozy, or fruit that smells huge and tastes hollow.'}
 };
-const ALIAS={floral:'Jasmine','orange blossom':'Jasmine',lavender:'Jasmine',lemon:'Citrus',grapefruit:'Citrus','bright acidity':'Citrus','stone fruit':'Peach',plum:'Peach',berry:'Red berry',nuts:'Nutty',almond:'Nutty',hazelnut:'Nutty','red fruit':'Red berry',strawberry:'Red berry',raspberry:'Red berry',cranberry:'Red berry','dark chocolate':'Chocolate','milk chocolate':'Chocolate',cocoa:'Chocolate',walnut:'Nutty',toffee:'Caramel',molasses:'Caramel',cedar:'Earthy',tobacco:'Earthy',candy:'Candy-like fruit',ferment:'Boozy',funky:'Boozy',sour:'Vinegar',ashy:'Ash',cardboard:'Papery'};
+const ALIAS={floral:'Jasmine','orange blossom':'Jasmine',orange:'Citrus',lavender:'Jasmine',lemon:'Citrus',grapefruit:'Citrus','bright acidity':'Citrus','stone fruit':'Peach',plum:'Peach',berry:'Red berry',nuts:'Nutty',almond:'Nutty',hazelnut:'Nutty','red fruit':'Red berry',strawberry:'Red berry',raspberry:'Red berry',cranberry:'Red berry','dark chocolate':'Chocolate','milk chocolate':'Chocolate',cocoa:'Chocolate',walnut:'Nutty',toffee:'Caramel',molasses:'Caramel',cedar:'Earthy',tobacco:'Earthy',candy:'Candy-like fruit',ferment:'Boozy',funky:'Boozy',sour:'Vinegar',ashy:'Ash',cardboard:'Papery'};
 // cause: [strength, kind, [title, reason], link kind, link target]
 const STRONG='Strong clue',MAYBE='Possible',RULE='Rule out';
 const NOTES={
@@ -79,8 +166,8 @@ Papery:{c:'#B9AD98',why:[[STRONG,'Age',['Past its peak','Common after 30 days of
 };
 
 // Label positions on the outline map.
-const PINS={"Singapore":[1515.5,511.3],"Ethiopia":[1155.1,468.6],"Kenya":[1148.9,518.1],"Rwanda":[1105,532.2],"Burundi":[1104.9,541.8],"Colombia":[530.9,494.3],"Brazil":[663,590.7],"Guatemala":[443.5,420.3],"Costa Rica":[474.6,456.3],"Panama":[495,465.4],"Indonesia":[1569.4,529.6]};
-const BOXES={"belt":[383.3,339.5,1650,694],"americas":[383.3,365.4,747.2,687.5],"africa":[983.3,391.2,1238.9,610],"asia":[1430.7,391.2,1672.2,603.6]};
+const PINS={"Singapore":[1515.5,511.3],"Ethiopia":[1155.1,468.6],"Kenya":[1148.9,518.1],"Rwanda":[1105,532.2],"Burundi":[1104.9,541.8],"Colombia":[530.9,494.3],"Brazil":[663,590.7],"Guatemala":[443.5,420.3],"Costa Rica":[474.6,456.3],"Panama":[495,465.4],"Indonesia":[1569.4,529.6],"Mexico":[387.5,366],"Honduras":[463.2,424.7],"El Salvador":[450,431.6],"Nicaragua":[470.6,437.4],"Peru":[527.9,578.8],"Ecuador":[503.5,529.3],"Bolivia":[585.1,627.5],"Venezuela":[572.3,474.2],"Jamaica":[516.9,403.2],"Dominican Rep.":[554.8,398.4],"Haiti":[542.9,398.2],"Cuba":[511.3,380.8],"Puerto Rico":[576.2,402.7],"Hawaii":[89.2,386.1],"Tanzania":[1131.9,560.3],"Uganda":[1118.7,511.8],"Dem. Rep. Congo":[1070.1,538.5],"Malawi":[1128.3,605],"Zambia":[1092.4,606.5],"Zimbabwe":[1103,642.3],"Cameroon":[1009.6,483.4],"Côte d'Ivoire":[908.2,470.9],"Madagascar":[1194.8,644.6],"Angola":[1036.2,599.3],"Guinea":[878.8,452.9],"Togo":[944.4,465.2],"Sierra Leone":[873.9,464.9],"Liberia":[887.3,478.5],"Central African Rep.":[1052.5,477.8],"Gabon":[1004.4,523.8],"Ghana":[932.3,468.9],"Nigeria":[983.9,458.3],"Mozambique":[1134.4,631],"S. Sudan":[1106.7,473],"Yemen":[1200.6,417.5],"India":[1371.1,372.8],"Vietnam":[1536,440],"Laos":[1506.9,401],"Thailand":[1494.4,422.6],"Myanmar":[1464.6,383.4],"China":[1494,349],"Philippines":[1606.1,417.4],"Timor-Leste":[1636.1,576.7],"Papua New Guinea":[1738.6,562.5],"Malaysia":[1508,493],"Cambodia":[1517.8,438.2],"Sri Lanka":[1386.2,471.1],"Nepal":[1389.8,337.9],"Taiwan":[1594.7,367]};
+const BOXES={"belt":[50,320,1773.6,694],"americas":[352.5,336,747.2,687.5],"africa":[838.9,391.2,1238.9,669.6],"asia":[1165.6,307.9,1773.6,603.6]};
 
 
 const key=n=>ALIAS[n.toLowerCase()]||n;
@@ -97,16 +184,17 @@ $$('[role=tab]').forEach((b,i)=>{b.onclick=()=>show(tabs[i]);b.onkeydown=e=>{con
 /* map */
 const map=$('#tg-map'),land=$('#tg-land'),tip=$('#tg-tip');let v={k:1,x:0,y:0},country='Singapore',box='',raf=0;
 // Country outlines are heavy, so they load only as the section comes near.
-function outlines(){const s=document.createElement('script');s.src='assets/taste/world.js';s.onload=()=>{land.innerHTML=window.BH_WORLD.map(c=>`<path d="${c.d}" data-c="${c.n}" class="${PLACES[c.n]?.regions?'has':''}"/>`).join('');light()};
+function outlines(){const s=document.createElement('script');s.src='assets/taste/world.js';s.onload=()=>{land.innerHTML=window.BH_WORLD.map(c=>`<path d="${c.d}" data-c="${c.n}" class="${PLACES[c.n]&&!PLACES[c.n].picks?'has':''}"/>`).join('');light()};
  s.onerror=()=>{tip.textContent='The map did not load. Use the country names, or refresh.';tip.hidden=false;tip.style.left='18px';tip.style.top='72px'};document.head.append(s)}
 const light=()=>$$('#tg-land path').forEach(p=>p.classList.toggle('tg-on',p.dataset.c===country));
 if('IntersectionObserver'in window){const near=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){near.disconnect();outlines()}},{rootMargin:'1200px'});near.observe(root)}else outlines();
-$('#tg-pins').innerHTML=Object.keys(PLACES).map(n=>`<div class="pin ${PLACES[n].picks?'cafe':''}" data-p="${n}"><i></i><button>${n}</button></div>`).join('');
+$('#tg-pins').innerHTML=Object.keys(PLACES).map(n=>`<div class="pin ${PLACES[n].picks?'cafe':''}" data-p="${n}"><i></i><button>${title(n)}</button></div>`).join('');
 const pins=$$('.pin');
 function place(){const w=map.clientWidth,h=map.clientHeight;if(!w)return;
  v.x=Math.min(w*.5,Math.max(w*.5-2000*v.k,v.x));v.y=Math.min(h*.5,Math.max(h*.5-1040*v.k,v.y));
  land.setAttribute('transform',`translate(${v.x} ${v.y}) scale(${v.k})`);
  const used=pins.map(p=>{const[a,b]=PINS[p.dataset.p];return[a*v.k+v.x,b*v.k+v.y,4,4,p]});
+ used.push([w-37,h-61,29,58]); // the zoom buttons
  for(const p of [...pins].sort((a,b)=>(b.dataset.p===country)-(a.dataset.p===country))){
   const n=p.dataset.p,[px,py]=PINS[n],x=px*v.k+v.x,y=py*v.k+v.y,b=p.lastChild;p.style.transform=`translate(${x}px,${y}px)`;p.classList.remove('tuck');
   const W=b.offsetWidth/2+3,H=b.offsetHeight/2+3,opts=[[0,-26],[W+12,0],[-W-12,0],[0,26],[W+8,26],[-W-8,26],[W+8,-26],[-W-8,-26],[W+8,40],[-W-8,40],[-W-8,-42],[W+8,-42]];
@@ -123,13 +211,15 @@ let hold=null,moved=0;
 map.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;cancelAnimationFrame(raf);hold=[e.clientX,e.clientY,v.x,v.y];moved=0});
 addEventListener('pointermove',e=>{if(!hold)return;const a=e.clientX-hold[0],b=e.clientY-hold[1];moved=Math.max(moved,Math.hypot(a,b));if(moved>5){map.classList.add('tg-drag');v.x=hold[2]+a;v.y=hold[3]+b;place();mark('')}});
 const drop=()=>{hold=null;map.classList.remove('tg-drag')};addEventListener('pointerup',drop);addEventListener('pointercancel',drop);
-land.addEventListener('click',e=>{const n=e.target.dataset.c;if(n&&moved<=5)pick(n)});
-map.addEventListener('mousemove',e=>{const n=e.target.dataset?.c;tip.hidden=!n||!!hold;if(n){const r=map.getBoundingClientRect();tip.textContent=n;tip.style.left=Math.min(e.clientX-r.left+14,r.width-tip.offsetWidth-8)+'px';tip.style.top=e.clientY-r.top+16+'px'}});
+// A dot whose name is hidden still opens its country, even a small island.
+map.addEventListener('click',e=>{if(e.target.closest('button')||moved>5)return;const r=map.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ const near=Object.keys(PINS).map(n=>[n,Math.hypot(PINS[n][0]*v.k+v.x-x,PINS[n][1]*v.k+v.y-y)]).sort((a,b)=>a[1]-b[1])[0],n=near[1]<=16?near[0]:e.target.dataset?.c;if(n)pick(n)});
+map.addEventListener('mousemove',e=>{const n=e.target.dataset?.c;tip.hidden=!n||!!hold;if(n){const r=map.getBoundingClientRect();tip.textContent=title(n);tip.style.left=Math.min(e.clientX-r.left+14,r.width-tip.offsetWidth-8)+'px';tip.style.top=e.clientY-r.top+16+'px'}});
 map.addEventListener('mouseleave',()=>tip.hidden=true);
 pins.forEach(p=>p.lastChild.onclick=()=>pick(p.dataset.p));
 function pick(n){country=n;const c=PLACES[n];
  light();pins.forEach(p=>p.classList.toggle('tg-on',p.dataset.p===n));
- $('#tg-panel').innerHTML=`<h3>${n}</h3>`+(c?`<p class="soft">${c.lead}</p>`:`<p class="soft">No flavours or café picks here yet.</p>`)
+ $('#tg-panel').innerHTML=`<h3>${title(n)}</h3>`+(c?`<p class="soft">${c.lead}</p>`:`<p class="soft">No flavours or café picks here yet.</p>`)
  +(c?.picks?`<section><h4>Joseph’s picks</h4>${c.picks.map(p=>`<div class="pick"><b>${p.name}</b><p>${p.why}</p></div>`).join('')}</section>`:'')
  +(c?.regions?`<section><h4 style="margin-bottom:10px">Flavours by region</h4>${c.regions.map(r=>`<div class="tg-row"><h4>${r[0]}</h4>${r[2]?`<p class="small">${r[2]}</p>`:''}<div class="notes">${r[1].map(chip).join('')}</div></div>`).join('')}</section>`:'')
  +(c&&!c.picks?`<section class="tg-row"><h4>Roasters and cafés</h4><p class="small">Joseph’s picks coming.</p></section>`:'');

@@ -3074,7 +3074,7 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
  <div id="tg-map"><svg aria-hidden="true"><g id="tg-land"></g></svg><div id="tg-pins"></div><div id="tg-tip" hidden></div>
   <div class="places" role="group" aria-label="Jump to"><button data-box="belt">Coffee belt</button><button data-box="americas">Americas</button><button data-box="africa">Africa</button><button data-box="asia">Asia</button></div>
   <div class="zoom"><button data-z="1.5" aria-label="Zoom in">+</button><button data-z=".667" aria-label="Zoom out">−</button></div>
-  <div class="key"><span>Grows coffee, with flavours</span><span>Joseph’s café picks</span></div>
+  <div class="key"><span>Grows coffee</span><span>Joseph’s café picks</span></div>
  </div>
  <aside id="tg-panel" aria-live="polite"></aside>
 </div>
@@ -4229,13 +4229,14 @@ function coffeeDbTerms(text){
   return [...new Set([...notes,...coffeeDbTokens(title).filter(t=>!generic.includes(t)&&!/^\d+$/.test(t)&&!notes.join(' ').includes(t))])].slice(0,3);
 }
 async function loadCoffeeDbLots(terms){
-  COFFEE_DB={...COFFEE_DB,lots:[],status:'none'};
+  const mine=COFFEE_DB={...COFFEE_DB,lots:[],status:terms.length?'loading':'none'};
   if(!terms.length) return;
   try{
-    const res=await fetch('/api/coffeedb/similar?terms='+encodeURIComponent(terms.join(',')),{signal:AbortSignal.timeout(5000)});
+    const res=await fetch('/api/coffeedb/similar?terms='+encodeURIComponent(terms.join(',')),{signal:AbortSignal.timeout(15000)});
     if(!res.ok) throw new Error(res.status);
-    COFFEE_DB={...await res.json(),status:'loaded'};
-  }catch(error){ COFFEE_DB.status='unavailable'; }
+    Object.assign(mine,await res.json(),{status:'loaded'});
+  }catch(error){ mine.status='unavailable'; }
+  return mine;
 }
 function buildCoffeeDbProfile(text,terms){
   const query=coffeeDbTokens(terms.join(' ')); if(!query.length||!COFFEE_DB.lots.length) return null;
@@ -4259,6 +4260,7 @@ function buildCoffeeDbProfile(text,terms){
 }
 function renderSimilarCoffeeMatches(profile){
   const list=$('#similarCoffeeList'); if(!list) return;
+  if(COFFEE_DB.status==='loading'){list.innerHTML='<div class="micro" style="color:var(--ink-3)">Checking CoffeeDB…</div>';return;}
   if(COFFEE_DB.status==='unavailable'){list.innerHTML='<div class="micro" style="color:var(--ink-3)">CoffeeDB is unavailable right now. Your plan is unaffected.</div>';return;}
   if(!profile?.matches?.length){list.innerHTML='<div class="micro" style="color:var(--ink-3)">No close flavour-profile matches found in CoffeeDB yet.</div>';return;}
   list.innerHTML=profile.matches.slice(0,3).map(lot=>{
@@ -4442,7 +4444,10 @@ $('#brewBtn').addEventListener('click',async()=>{
   const get=k=>{const el=document.querySelector('[data-f="'+k+'"]');return el&&el.value?el.value:'';};
   const text=$('#brewText').value.trim();
   const coffeeDbSearch=coffeeDbTerms(text);
-  await loadCoffeeDbLots(coffeeDbSearch);
+  // Give CoffeeDB a moment to help read the coffee, then carry on; a late answer still fills its card.
+  const lookup=loadCoffeeDbLots(coffeeDbSearch);
+  await Promise.race([lookup,new Promise(done=>setTimeout(done,2000))]);
+  if(COFFEE_DB.status==='loading') lookup.then(db=>{if(db===COFFEE_DB) renderSimilarCoffeeMatches(buildCoffeeDbProfile(text,coffeeDbSearch));});
   const databaseProfile=buildCoffeeDbProfile(text,coffeeDbSearch);
   renderSimilarCoffeeMatches(databaseProfile);
   const coffeeSection=document.getElementById('coffee');

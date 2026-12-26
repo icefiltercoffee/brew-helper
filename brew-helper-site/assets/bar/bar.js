@@ -35,7 +35,7 @@
       + pours.map(p => `<rect class="rate" x="${X(p.at)}" y="${base - rate}" width="${Math.max(2, X(p.end) - X(p.at))}" height="${rate}"/><rect class="rate-on" x="${X(p.at)}" y="${base - rate}" width="0" height="${rate}"/>`).join('');
     svg.innerHTML = out + `<path class="mark"/>`
       + pours.map(p => `<circle class="knob" cx="${X(p.end)}" cy="${Y(p.g)}" r="6"/><text class="g" style="font-size:${big}px" x="${Math.min(R - big * 1.2, Math.max(L + big * .95, X(p.end)))}" y="${Y(p.g) - 13}" text-anchor="middle">${p.g}g</text>`).join('')
-      + `<circle class="dot" r="6"/><text class="name" x="${pad}" y="11">Weight</text>` + (rate ? `<text class="name" x="${pad}" y="${base - rate - 8}">Planned flow, ${POUR_RATE} g/s</text>` : '');
+      + `<circle class="dot" r="6"/><text class="name" x="${pad}" y="11">Pour plan</text>` + (rate ? `<text class="name" x="${pad}" y="${base - rate - 8}">Planned flow, ${POUR_RATE} g/s</text>` : '');
     C = { X, Y, B, L, base, rate, end, pts, path, q: s => svg.querySelector(s), on: [...svg.querySelectorAll('.rate-on')] };
   }
   function moveChart(t, now, aim) {
@@ -44,7 +44,7 @@
     const d = C.path(done); C.q('.fill').setAttribute('d', done.length > 1 ? `${d}V${C.B}H${C.L}Z` : '');
     C.q('.mark').setAttribute('d', `M${x} ${y}V${C.B}` + (C.rate ? `M${x} ${C.base - C.rate}V${C.base}` : ''));
     C.q('.dot').setAttribute('cx', x); C.q('.dot').setAttribute('cy', y);
-    C.q('.aim').setAttribute('d', aim ? `M${C.L} ${C.Y(aim.g)}H${C.X(aim.end)}` : '');
+    C.q('.aim').setAttribute('d', aim ? `M${x} ${C.Y(aim.g)}H${C.X(aim.end)}` : '');
     C.on.forEach((r, i) => r.setAttribute('width', Math.max(0, C.X(Math.min(at, pours[i].end)) - C.X(pours[i].at))));
   }
 
@@ -59,7 +59,7 @@
     const p = pours.filter(p => p.at <= Math.max(0, t)).pop(), busy = live && !done && t >= 0 && p && now < p.g - .01;
     const window_ = win ? win[0] ? `${fmt(win[0])}–${fmt(win[1])}` : fmt(win[1]) : '';
     const lead = s => htmlEsc(s.label.split(/\s+—\s+/)[0]), grams = g => unit(Math.round(g), 'g');
-    const scale = ['~' + grams(now), 'Scale now'], close = [[grams(now), 'Water in'], ...(window_ ? [[window_, done ? 'Planned finish' : 'Finish']] : [])];
+    const close = window_ ? [[window_, done ? 'Planned finish' : 'Finish']] : [];
     let say, reads, ending = false, aim = null;
     if (done) {
       const off = win ? TIMER.finish > win[1] ? `${Math.round(TIMER.finish - win[1])}s over plan` : win[0] && TIMER.finish < win[0] ? `${Math.round(win[0] - TIMER.finish)}s ahead of plan` : 'Right on plan' : '';
@@ -67,14 +67,14 @@
     } else if (!live || t < 0) {
       const f = TIMER.steps.filter(s => s.at === 0).pop() || TIMER.steps[0], g = stepGrams(f);
       say = TIMER.steps.some(s => /ice to/i.test(s.label)) ? 'Ice in, then bloom' : g ? lead(f) : name(f); aim = pours[0];
-      reads = [scale, ...(g ? [[grams(g), 'Pour to']] : []), [live ? unit(Math.ceil(-t), 's') : fmt(0), 'Start in']];
-    } else if (busy) { say = lead(TIMER.steps.find(s => s.at === p.at && stepGrams(s) === p.g) || cur); aim = p; reads = [scale, [grams(p.g), 'Pour to'], [secs(Math.ceil((p.g - now) / POUR_RATE)), 'Stop in']]; }
-    else if (cur && !stepGrams(cur) && cur.label !== 'Drawdown' && (!nx || t < cur.at + 6)) { say = name(cur); ending = !nx; reads = nx ? [scale, [secs(Math.ceil(nx.at - t)), 'Next in']] : close; }
-    else if (nx) { const g = stepGrams(nx); say = g ? 'Wait for the next pour' : `Wait, then ${name(nx).toLowerCase()}`; reads = [scale, ...(g ? [[grams(g), 'Pour to']] : []), [secs(Math.ceil(nx.at - t)), 'Start in']]; }
+      reads = [...(g ? [[grams(g), 'Pour to']] : []), [live ? unit(Math.ceil(-t), 's') : fmt(0), 'Start in']];
+    } else if (busy) { say = lead(TIMER.steps.find(s => s.at === p.at && stepGrams(s) === p.g) || cur); aim = p; reads = [[grams(p.g), 'Pour to'], [secs(Math.ceil((p.g - now) / POUR_RATE)), 'Stop in']]; }
+    else if (cur && !stepGrams(cur) && cur.label !== 'Drawdown' && (!nx || t < cur.at + 6)) { say = name(cur); ending = !nx; reads = nx ? [[secs(Math.ceil(nx.at - t)), 'Next in']] : close; }
+    else if (nx) { const g = stepGrams(nx); say = g ? 'Wait for the next pour' : `Wait, then ${name(nx).toLowerCase()}`; reads = [...(g ? [[grams(g), 'Pour to']] : []), [secs(Math.ceil(nx.at - t)), 'Start in']]; }
     else { say = 'Let it drain'; ending = true; reads = close; }
 
     put(el('say'), say); put(el('num'), fmt(done ? TIMER.finish : Math.max(0, t)));
-    put(el('reads'), reads.map(([v, l]) => `<div class="bar-read"><b>${v}</b><span>${l}</span></div>`).join('')); el('reads').classList.toggle('three', reads.length > 2);
+    put(el('reads'), reads.map(([v, l]) => `<div class="bar-read"><b>${v}</b><span>${l}</span></div>`).join(''));
 
     const wasEnd = !el('end').hidden; el('end').hidden = !ending; el('next').hidden = ending;
     if (ending) { const go = el('go'); put(go, done ? 'Taste and debrief' : 'Stop'); go.dataset.do = done ? 'taste' : 'finish'; }

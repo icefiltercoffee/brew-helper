@@ -7,6 +7,9 @@ const API = 'https://www.coffeedb.pro/api/v1/coffee-lots';
 const MAX_TERMS = 3;
 const LOTS_PER_TERM = 15;
 const CACHE_SECONDS = 86400;
+// CoffeeDB can be slow: ask only for what toLot uses, and give it time. The page does not wait this long.
+const WAIT_MS = 12000;
+const FIELDS = 'id,name,countries,region,subregion,varieties_all,varieties,processing_methods,roast_level,tasting_notes,flavor_category,fermentation_details,farms,producers,roaster_name,coffeedb_url,image_url';
 
 const list = value => (value ? [value] : []);
 const names = (many, one) => (many?.length ? many.map(x => x.name) : list(one?.name));
@@ -48,13 +51,17 @@ export async function onRequestGet({ request, env, waitUntil }) {
   if (cached) return cached;
 
   const results = await Promise.allSettled(terms.map(async term => {
-    const query = new URLSearchParams({ search: term, enriched: 'true', archived: 'false', limit: String(LOTS_PER_TERM) });
-    const res = await fetch(`${API}?${query}`, { headers: { 'X-API-Key': env.COFFEEDB_KEY }, signal: AbortSignal.timeout(4000) });
+    const query = new URLSearchParams({ search: term, enriched: 'true', archived: 'false', limit: String(LOTS_PER_TERM), fields: FIELDS });
+    const res = await fetch(`${API}?${query}`, { headers: { 'X-API-Key': env.COFFEEDB_KEY }, signal: AbortSignal.timeout(WAIT_MS) });
     if (!res.ok) throw new Error(`CoffeeDB ${res.status}`);
     return (await res.json()).data || [];
   }));
   const answered = results.filter(r => r.status === 'fulfilled');
-  if (!answered.length) return reply({ error: 'CoffeeDB unavailable' }, 502);
+  if (!answered.length) {
+    // Says why, so a slow answer, a refused key and a used-up quota can be told apart.
+    const why = results[0].reason;
+    return reply({ error: 'CoffeeDB unavailable', reason: why?.name === 'TimeoutError' ? 'timeout' : String(why?.message || '').match(/^CoffeeDB \d+$/)?.[0] || 'network' }, 502);
+  }
 
   const lots = new Map(answered.flatMap(r => r.value).map(x => [x.id, toLot(x)]));
   const response = reply({ source: 'https://coffeedb.pro', retrievedAt: new Date().toISOString(), lots: [...lots.values()] });

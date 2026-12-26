@@ -23,6 +23,9 @@ const partial = await call({ COFFEEDB_KEY: 'k' });
 check('a partial answer is served but not cached', partial.status === 200 && partial.headers.get('cache-control') === 'no-store' && stored.length === 1);
 globalThis.fetch = async () => new Response('', { status: 500 });
 check('an outage returns 502', (await call({ COFFEEDB_KEY: 'k' })).status === 502);
+check('a refusal says why', (await (await call({ COFFEEDB_KEY: 'k' })).json()).reason === 'CoffeeDB 500');
+globalThis.fetch = async () => { throw new DOMException('slow', 'TimeoutError'); };
+check('a slow answer says so', (await (await call({ COFFEEDB_KEY: 'k' })).json()).reason === 'timeout');
 globalThis.fetch = realFetch;
 
 console.log(`\n${pass}/${total} CoffeeDB lookup checks passed.`);

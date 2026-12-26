@@ -1,5 +1,5 @@
 /* Bar mode: the brew timer full screen, in Brew Helper's own paper and espresso (tokens in index.html).
-   The brew time leads, on the espresso block; weights and countdowns sit below it. */
+   The brew time leads, on the espresso block; the target weight and countdown sit below it. */
 .bar{--edge:22px;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;overflow:hidden;background:var(--surface);color:var(--ink);
   font-family:'Inter',system-ui,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
 .bar::backdrop{background:var(--surface)}
@@ -11,7 +11,7 @@ html:has(.bar[open]){overflow:hidden}
 .bar-cap{grid-area:cap;position:relative;z-index:1;padding:max(18px,env(safe-area-inset-top)) var(--edge) 28px;color:var(--ink-inv)}
 .bar-cap::before{content:"";position:absolute;z-index:-1;inset:0;background:var(--ink);border-radius:0 0 var(--r-xl) var(--r-xl)}
 .bar-num,.bar-read b{font-family:'Fraunces',Georgia,serif;font-weight:500}
-.bar-clock{height:48px;display:flex;align-items:center;font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--border-strong)}
+.bar-clock{height:48px;display:flex;align-items:center;font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--border-strong)}
 .bar-say{margin-top:18px;font-size:25px;font-weight:600;line-height:1.2;letter-spacing:-.01em}
 .bar-num{font-size:min(35vw,19vh);line-height:1.02;letter-spacing:-.03em;margin-left:-.02em;white-space:nowrap}
 .bar-btns{position:absolute;z-index:2;top:max(18px,env(safe-area-inset-top));right:var(--edge);display:flex;gap:8px}
@@ -23,21 +23,18 @@ html:has(.bar[open]){overflow:hidden}
 /* readings */
 .bar-reads{grid-area:reads;display:grid;grid-template-columns:1fr 1fr;padding:20px var(--edge) 4px}
 .bar-read{display:flex;flex-direction:column-reverse;justify-content:flex-end}
-.bar-reads.three{grid-template-columns:1.12fr 1fr .9fr}
 .bar-read+.bar-read{border-left:1px solid var(--border-strong);padding-left:18px}
-.bar-reads.three .bar-read+.bar-read{padding-left:14px}
-.bar-reads.three b{font-size:38px}
-.bar-read b{font-size:42px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
+.bar-read b{font-size:54px;line-height:1.1;letter-spacing:-.02em;white-space:nowrap}
 .bar-read b small{font-size:.62em;margin-left:.04em}
-.bar-read span,.bar-chart .name{font-size:12px;font-weight:600;letter-spacing:.09em;text-transform:uppercase}
+.bar-read span,.bar-chart .name{font-size:13.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
 .bar-read span{color:var(--ink-2);white-space:nowrap}
 
 /* chart: drawn like the recipe's pour chart */
 .bar-chart{grid-area:chart;position:relative;min-height:0;margin:16px 0 0}
 .bar-chart svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
-.bar-chart text{font:500 13px 'Inter',sans-serif;fill:var(--ink-2)}
+.bar-chart text{font:500 14px 'Inter',sans-serif;fill:var(--ink-2)}
 .bar-chart .name,.bar-chart .g{paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}
-.bar-chart .name{font-size:12px;font-weight:600}
+.bar-chart .name{font-size:13.5px;font-weight:600}
 .bar-chart .g{font-family:'Fraunces',Georgia,serif;fill:var(--ink)}
 .bar-chart .axis{stroke:var(--border-strong);stroke-width:1;fill:none}
 .bar-chart .tick{stroke:var(--ink-3);stroke-width:1.5}
@@ -54,7 +51,7 @@ html:has(.bar[open]){overflow:hidden}
 /* what comes next, or how to finish */
 .bar-foot{grid-area:foot;padding:14px var(--edge) max(18px,env(safe-area-inset-bottom))}
 .bar-next{display:flex;align-items:baseline;gap:12px;min-height:44px;padding-top:14px;border-top:1px solid var(--border);font-size:19px;font-weight:600;line-height:1.25;letter-spacing:-.01em}
-.bar-next span{color:var(--ink-2);font-size:12px;letter-spacing:.09em;text-transform:uppercase}
+.bar-next span{color:var(--ink-2);font-size:13.5px;letter-spacing:.06em;text-transform:uppercase}
 .bar-end{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:center;padding-top:16px;border-top:1px solid var(--border)}
 .bar .bar-go{flex:1 1 220px;max-width:420px;min-height:60px;padding:0 28px;border:0;border-radius:var(--r-pill);background:var(--ink);color:#fff;font-size:19px;font-weight:600}
 .bar .bar-go:hover{background:#40382F}
@@ -71,15 +68,16 @@ html:has(.bar[open]){overflow:hidden}
   .bar-cap{padding-bottom:clamp(10px,3vh,30px)}
   .bar-cap::before{border-radius:0 0 var(--r-xl) 0}
   .bar-say{margin-top:clamp(0px,2vh,22px);font-size:clamp(20px,3.9vh,36px)}
-  .bar-num{font-size:min(17vw,27vh)}  .bar-reads{align-items:end;padding:80px var(--edge) clamp(10px,3vh,34px) clamp(24px,4vw,64px)}
-  .bar-read b{font-size:clamp(34px,min(4.6vw,10vh),84px)}.bar-reads.three b{font-size:clamp(28px,min(4.1vw,10vh),76px)}.bar-read span{font-size:clamp(12px,1.7vh,14px)}
-  .bar-read+.bar-read,.bar-reads.three .bar-read+.bar-read{padding-left:clamp(12px,2vw,36px)}
+  .bar-num{font-size:min(17vw,27vh)}
+  .bar-reads{align-items:end;padding:80px var(--edge) clamp(10px,3vh,34px) clamp(24px,4vw,64px)}
+  .bar-read b{font-size:clamp(38px,min(4.6vw,12vh),88px)}.bar-read span{font-size:clamp(13.5px,2vh,17px)}
+  .bar-read+.bar-read{padding-left:clamp(18px,3vw,44px)}
   .bar-foot{padding-top:8px}.bar-next{font-size:clamp(18px,2.9vh,24px)}
   .bar-end .bar-go{flex-grow:0}.bar .rescue{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}.bar .rescue .opts{margin:0}.bar .rescue-out{margin:0;flex:1 1 300px}
 }
-@media(orientation:landscape) and (min-height:600px){.bar-chart text{font-size:15px}.bar-chart .name{font-size:13px}}
+@media(orientation:landscape) and (min-height:600px){.bar-chart text{font-size:15px}.bar-chart .name{font-size:15px}}
 @media(max-height:480px){.bar-next,.bar-end{padding-top:8px;min-height:36px}.bar-foot{padding-bottom:8px}.bar .bar-go{min-height:46px;flex-basis:170px}.bar-chart{margin-top:4px}}
-@media(max-height:620px) and (orientation:portrait){.bar-say{margin-top:8px}.bar-cap{padding-bottom:22px}.bar-read b,.bar-reads.three b{font-size:33px}.bar-reads{padding-top:10px}.bar .bar-go{min-height:50px}}
+@media(max-height:620px) and (orientation:portrait){.bar-say{margin-top:8px}.bar-cap{padding-bottom:22px}.bar-read b{font-size:42px}.bar-reads{padding-top:10px}.bar .bar-go{min-height:50px}}
 /* small phones: the drain advice needs the room more than the clock does */
 @media(max-height:740px) and (orientation:portrait){.bar[open]{overflow-y:auto}.bar:has(.rescue .chip[aria-pressed=true]) .bar-num{font-size:52px}.bar:has(.rescue .chip[aria-pressed=true]) .bar-cap{padding-bottom:16px}.bar:has(.rescue .chip[aria-pressed=true]) .bar-say{margin-top:0}}
-@media(max-width:350px){.bar-say{font-size:20px}.bar-read span{font-size:11px;letter-spacing:.02em}.bar-reads.three b{font-size:30px}.bar-reads.three .bar-read+.bar-read{padding-left:10px}}
+@media(max-width:350px){.bar-say{font-size:20px}.bar-read span{font-size:13px;letter-spacing:.03em}}
