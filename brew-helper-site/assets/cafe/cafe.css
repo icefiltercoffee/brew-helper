@@ -6,6 +6,8 @@
 .cafe-menu.away{opacity:0;visibility:hidden}
 .cafe-menu a{position:absolute;left:0;top:0;pointer-events:auto;display:flex;flex-direction:column-reverse;align-items:center;min-width:88px;text-decoration:none;color:#FBF7F0;outline:none;visibility:hidden}
 .cafe-menu.set a{visibility:inherit}
+/* label below its light, when the opening words are above it */
+.cafe-menu a.under{flex-direction:column}
 .cafe-menu i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(255,196,120,.6) 0%,rgba(255,176,92,.2) 45%,rgba(255,176,92,0) 70%);transition:transform var(--dur) var(--ease)}
 .cafe-menu i::before{content:"";width:13px;height:13px;border-radius:50%;background:#FFE3B8;box-shadow:0 0 0 3px rgba(43,29,16,.45);animation:lamp 3.2s ease-in-out infinite}
 .cafe-menu a:nth-child(2) i::before{animation-delay:-.8s}.cafe-menu a:nth-child(3) i::before{animation-delay:-1.6s}.cafe-menu a:nth-child(4) i::before{animation-delay:-2.4s}
@@ -22,6 +24,14 @@
 .bh-menu a:hover{color:#fff;background:rgba(255,255,255,.1)}
 .bh-menu a[aria-current]{background:var(--surface);color:var(--ink)}
 .bh-menu a:focus-visible{outline:none;box-shadow:var(--ring)}
+/* folded while reading down a phone: one name, one tap to open */
+.bh-menu.fold a:not(.shown){display:none}
+.bh-menu.fold .shown{background:none;color:#E9DFD0}
+/* past the café the FAQ button shrinks to its mark wherever the page margin is too narrow for the word */
+@media(max-width:1400px){
+  .faq-link.mini{width:44px;height:44px;padding:0;justify-content:center;font-size:0;gap:0;right:max(4px,calc((100vw - 1160px)/4 - 22px))}
+  .faq-link.mini svg{width:20px;height:20px}
+}
 .foot.db-credit{padding-bottom:84px}
 .toast{bottom:84px}
 
@@ -47,6 +57,11 @@
 .cal-pill{white-space:nowrap;flex:none}
 .why-btn{position:relative}.why-btn::after{content:"";position:absolute;inset:-9px -8px}
 
+/* reduced motion keeps the opening scene at full height, so its labels stay on the picture */
+@media(min-width:901px) and (prefers-reduced-motion:reduce){.bh-hero{min-height:94vh;padding:8vh 0}}
+/* radar on a finger: 44px to grab, whatever size the dot looks */
+@media(pointer:coarse){#radar .hit{r:27px}}
+
 @media(orientation:portrait){.bh-hero{justify-content:flex-start;padding-top:15vh}}
 @media(max-height:560px) and (orientation:landscape){.bh-hero{justify-content:flex-start;padding-top:7vh}.bh-hero .bh-cue{display:none}.cafe-menu span{font-size:14px;padding:6px 10px}}
 @media(max-width:640px){
@@ -64,6 +79,13 @@
   #detailConfidence{margin-left:0;padding-left:0}
   #whyAll{padding-left:0;white-space:nowrap}
   .pour .g{font-size:18px}
+  /* the radar shrinks to fit, so its words and touch areas are drawn larger to stay readable */
+  #radar{overflow:visible}
+  #radar text{font-size:19px}
+  #radar .hit{r:33px}
+  /* focused fields stop clear of the floating menu */
+  html{scroll-padding-bottom:72px}
 }
+@media(max-width:360px){#radar text{font-size:22px}}
 @media(max-width:640px) and (max-height:760px) and (orientation:portrait){.bh-hero{padding-top:4vh}.bh-hero .bh-cue{display:none}}
 @media(prefers-reduced-motion:reduce){.cafe-menu i::before{animation:none}}

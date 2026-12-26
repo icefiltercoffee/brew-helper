@@ -2701,37 +2701,37 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
       </div>
 
       <div class="fields">
-        <div class="field"><span class="label">Country of origin</span><div class="select"><select data-f="origin" required>
+        <div class="field"><label class="label" for="set-origin">Country of origin</label><div class="select"><select data-f="origin" id="set-origin" required>
           <option value="" disabled selected hidden>Select…</option>
           <option>Colombia</option><option>Ethiopia</option><option>Kenya</option><option>Brazil</option>
           <option>Guatemala</option><option>Costa Rica</option><option>Panama</option><option>Rwanda</option>
           <option>Indonesia</option><option>Other</option></select></div></div>
 
-        <div class="field"><span class="label">Process</span><div class="select"><select data-f="process" required>
+        <div class="field"><label class="label" for="set-process">Process</label><div class="select"><select data-f="process" id="set-process" required>
           <option value="" disabled selected hidden>Select…</option>
           <option>Washed</option><option>Natural</option><option>Honey</option><option>Anaerobic</option>
           <option>Nitro Washed</option><option>Carbonic maceration</option><option>Other</option></select></div></div>
 
-        <div class="field"><span class="label">Altitude</span><div class="select"><select data-f="altitude" required>
+        <div class="field"><label class="label" for="set-altitude">Altitude</label><div class="select"><select data-f="altitude" id="set-altitude" required>
           <option value="" disabled selected hidden>Select…</option>
           <option>Below 1,000 masl</option><option>1,000–1,400 masl</option><option>1,400–1,700 masl</option>
           <option>1,700–2,000 masl</option><option>2,000+ masl</option></select></div></div>
 
-        <div class="field"><span class="label">Roast level</span><div class="select"><select data-f="roast" required>
+        <div class="field"><label class="label" for="set-roast">Roast level</label><div class="select"><select data-f="roast" id="set-roast" required>
           <option value="" disabled selected hidden>Select…</option>
           <option>Light</option><option>Medium-light</option><option>Medium</option><option>Medium-dark</option><option>Dark</option></select></div></div>
 
-        <div class="field"><span class="label">Roast age</span><div class="select"><select data-f="age" required>
+        <div class="field"><label class="label" for="set-age">Roast age</label><div class="select"><select data-f="age" id="set-age" required>
           <option value="" disabled selected hidden>Select…</option>
           <option>Fresh (0–3 days)</option><option>4–7 days</option><option>8–14 days</option>
           <option>15–21 days</option><option>22–30 days</option><option>30+ days</option></select></div></div>
 
-        <div class="field"><span class="label">Grinder</span><div class="select"><select data-f="grinder" required>
+        <div class="field"><label class="label" for="set-grinder">Grinder</label><div class="select"><select data-f="grinder" id="set-grinder" required>
           <option value="" disabled selected hidden>Select…</option>
           <option>Comandante C40</option><option>1Zpresso J-Max</option><option>Fellow Ode Gen 2</option>
           <option>Baratza Encore</option><option>Niche Zero</option><option>Mahlkönig EK43</option><option>Other</option></select></div></div>
 
-        <div class="field"><span class="label">Brewer</span><div class="select"><select data-f="brewer" id="brewerType" required>
+        <div class="field"><label class="label" for="brewerType">Brewer</label><div class="select"><select data-f="brewer" id="brewerType" required>
           <option value="" disabled selected hidden>Select…</option>
           <option value="v60">Hario V60</option>
           <option value="kalita">Kalita Wave</option>
@@ -2741,7 +2741,7 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
           <option value="switch">Hario Switch</option>
           <option value="other">Other</option></select></div></div>
 
-        <div class="field"><span class="label">Quick add · Lume</span><div class="select"><select data-f="quickadd" id="quickAdd">
+        <div class="field"><label class="label" for="quickAdd">Quick add · Lume</label><div class="select"><select data-f="quickadd" id="quickAdd">
           <option value="" disabled selected hidden>Lume beans…</option>
           <option value="franceschi">Panama Franceschi · Geisha · Washed</option>
           <option value="corpachi">Panama Corpachi · Geisha · Red Honey</option>
@@ -3866,19 +3866,26 @@ recommendationRefreshTimer=setTimeout(async()=>{
     if(SESSION&&(SESSION.coffee||SESSION.databaseProfile)) await refreshPlatformRecommendation();
   },180);
 }
-function setFromPointer(i,evt){
+let grab=0; // gap between the finger and the dot, so a loose touch does not make the dot jump
+function alongAxis(i,evt){
   const [x,y]=svgPoint(evt);
   const a=AX[i].ang*Math.PI/180;
   // project (x-CX,y-CY) onto axis unit vector
-  const proj=((x-CX)*Math.cos(a)+(y-CYr)*Math.sin(a))/R;
-  setAxis(i,proj);
+  return ((x-CX)*Math.cos(a)+(y-CYr)*Math.sin(a))/R;
+}
+function setFromPointer(i,evt){setAxis(i,alongAxis(i,evt)-grab);}
+// Touch areas can overlap when dots sit close together: take the dot nearest the finger.
+function nearestDot(evt){
+  const [x,y]=svgPoint(evt);
+  const d=vals.map((v,i)=>{const [px,py]=pt(i,v);return Math.hypot(px-x,py-y);});
+  return d.indexOf(Math.min(...d));
 }
 $('#radar').addEventListener('pointerdown',e=>{
   const t=e.target;
   if(t.classList.contains('handle')||t.classList.contains('hit')){
-    active=+t.dataset.i;
+    active=nearestDot(e); grab=alongAxis(active,e)-vals[active];
     $$('#handles .handle')[active].classList.add('drag');
-    setFromPointer(active,e); e.target.setPointerCapture?.(e.pointerId);
+    e.target.setPointerCapture?.(e.pointerId);
   }
 });
 window.addEventListener('pointermove',e=>{if(active!==null){setFromPointer(active,e);}});
