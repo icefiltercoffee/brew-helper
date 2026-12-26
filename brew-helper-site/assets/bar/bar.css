@@ -1,0 +1,47 @@
+/* Bar mode: the screen is the glass. Coffee rises over the café picture to the line for this pour.
+   Colours and type come from the tokens in index.html. */
+.bar{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:var(--stage);color:#FBF7F0;overflow:hidden;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+.bar::backdrop{background:var(--stage)}
+.bar canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.bar-top{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:max(16px,env(safe-area-inset-top)) var(--edge) 0}
+.bar{--edge:22px}
+.bar-clock{flex:1;font:500 34px/1 'Fraunces',Georgia,serif;text-shadow:0 1px 10px rgba(18,14,24,.55)}
+.bar button{min-height:48px;padding:0 20px;border:0;border-radius:999px;font:600 15px/1 'Inter',sans-serif;color:#FBF7F0;background:rgba(30,21,15,.8);cursor:pointer}
+.bar button:hover{background:var(--ink)}
+.bar button:focus-visible{outline:3px solid #FFE3B8;outline-offset:3px}
+.bar button[hidden],.bar [hidden]{display:none}
+.bar .bar-go{min-height:60px;padding:0 34px;font-size:19px;background:#FBF7F0;color:var(--ink)}
+.bar .bar-go:hover{background:#fff}
+
+/* what to do now, standing on the line to fill to */
+.bar-line{position:absolute;z-index:1;left:0;right:0;top:0;height:2px;background:#FFE3B8;transition:transform .7s var(--ease)}
+.bar-hero{position:absolute;z-index:2;left:var(--edge);right:var(--edge);bottom:100%;display:flex;align-items:flex-end;justify-content:space-between;text-shadow:0 2px 18px rgba(18,14,24,.5)}
+.bar-say{font:600 clamp(19px,2.6vh,26px)/1.2 'Inter',sans-serif}
+.bar-num{font:500 var(--num,130px)/.98 'Fraunces',Georgia,serif;letter-spacing:-.035em;margin-left:-.03em;white-space:nowrap}
+.bar-num small{font-size:.46em;letter-spacing:-.01em;margin-left:.04em}
+.bar-num.words{line-height:1.02;letter-spacing:-.02em;white-space:normal;padding-bottom:.18em}
+.bar-left{font:500 calc(var(--num,130px)*.4)/1 'Fraunces',Georgia,serif;color:#FFD9A0;padding-bottom:calc(var(--num,130px)*.13);white-space:nowrap}
+.bar-left small{font-size:.6em}
+
+/* marks on the glass, one for each pour in the plan */
+.bar-marks{position:absolute;inset:0;z-index:1;pointer-events:none}
+.bar-marks div{position:absolute;right:0;top:0;display:flex;align-items:center;gap:10px;height:0;font:600 15px/1.35 'Inter',sans-serif;text-align:right;text-shadow:0 1px 8px rgba(18,14,24,.7);transition:opacity var(--slow) var(--ease)}
+.bar-marks div::after{content:"";width:26px;height:2px;background:currentColor}
+.bar-marks div.off{opacity:0}
+.bar-now{position:absolute;z-index:2;left:var(--edge);top:0;font:600 17px/1 'Inter',sans-serif;color:#F6DDBE}
+.bar-now.off{opacity:0}
+
+/* under the surface: finishing */
+.bar-end{position:absolute;z-index:2;left:var(--edge);right:var(--edge);top:0;max-width:560px}
+.bar-end p{font-size:clamp(17px,2.3vh,21px);line-height:1.45;margin:0 0 20px}
+.bar .rescue{margin:28px 0 0;padding:0;border:0;background:none;color:inherit}
+.bar .rescue .label{color:#F6DDBE;font-size:15px;letter-spacing:0;text-transform:none}
+.bar .rescue .opts{margin-top:10px}
+.bar .rescue .chip{background:rgba(251,247,240,.14);border:0;color:#FBF7F0}
+.bar .rescue .chip[aria-pressed=true]{background:#FBF7F0;color:var(--ink)}
+.bar .rescue-out,.bar .rescue-out *{color:#FBF7F0}
+.bar-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+html:has(.bar[open]){overflow:hidden}
+@media(min-width:901px){.bar{--edge:48px}.bar-clock{font-size:44px}.bar-marks div{font-size:18px;gap:14px}.bar-marks div::after{width:44px}.bar-now{font-size:21px}}
+@media(max-height:480px){.bar-end{max-width:none;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:32px;justify-items:start;align-items:start}.bar-end p{margin-bottom:12px}.bar .rescue{margin:0;grid-column:2;grid-row:1/3}.bar .bar-go{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.bar-line{transition:none}}
