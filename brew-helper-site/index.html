@@ -644,6 +644,123 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
 <script>
 "use strict";
 (() => {
+  // packages/recipe/shape.ts
+  var BLOOM_MIN = 2;
+  var BLOOM_MAX = 3;
+  var BLOOM_LIMIT = 4;
+  var RATIO_LIMIT = 1.5;
+  var POUR_RATE = 5;
+  var SETTLE = 5;
+  var SMALLEST = 20;
+  var up5 = (n2) => Math.ceil(n2 / 5 - 1e-9) * 5;
+  var clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+  var secs = (m) => m ? +m[1] * 60 + +m[2] : null;
+  function startOf(s, previous) {
+    const stated = secs(/(\d+):(\d\d)/.exec((s.m ?? "").replace(/→\s*\d+:\d\d/g, ""))) ?? secs(/^\s*(\d+):(\d\d)/.exec(s.w ?? ""));
+    if (stated != null) return stated;
+    const gap = /^\s*(\d+)\s*s interval/.exec(s.w ?? "");
+    if (gap) return previous == null ? null : previous + +gap[1];
+    const plain = /^\s*(\d+)\s*s\b/.exec(s.w ?? "");
+    return plain ? +plain[1] : null;
+  }
+  function valveOf(text) {
+    const m = /\b(open|close)d?\s+(?:the\s+)?(?:valve|switch)\b|\b(?:valve|switch)\s+(open|close)d?\b/i.exec(text);
+    return m ? (m[1] ?? m[2]).toLowerCase() === "open" ? "open" : "closed" : null;
+  }
+  function shapePours(source, plan) {
+    const srcDose = parseFloat(String(source.dose)), srcWater = parseFloat(String(source.water)), all = source.steps ?? [];
+    const valve = /switch/i.test(source.brewer ?? "");
+    if (!(srcDose > 0) || !(srcWater > 0) || valve && plan.ice) return null;
+    if (!plan.ice && plan.water / plan.dose / (srcWater / srcDose) > RATIO_LIMIT) return null;
+    const events = [];
+    let reached = 0, previous = null;
+    for (const s of all) {
+      const to = +(/ to ([\d.]+)g/.exec(s.t ?? "")?.[1] ?? 0), state2 = valveOf(`${s.t ?? ""} ${s.w ?? ""}`), more = to > reached;
+      if (!more && !state2) continue;
+      const at2 = startOf(s, previous) ?? (events.length ? null : 0);
+      events.push({ to: more ? to : 0, at: at2, valve: state2 });
+      previous = at2;
+      if (more) reached = to;
+    }
+    const bloom = events[0];
+    if (!bloom?.to || events.filter((e) => e.to).length < 2 || Math.abs(reached - srcWater) > 5 || bloom.to / srcDose > BLOOM_LIMIT) return null;
+    const timed = events.every((e, i) => e.at != null && (!i || e.at > (events[i - 1].at ?? Infinity)));
+    const lastValve = events.filter((e) => e.valve).pop()?.valve;
+    if (valve && (!timed || !bloom.valve || lastValve !== "open")) return null;
+    const wet = up5(Math.min(BLOOM_MAX, Math.max(BLOOM_MIN, bloom.to / srcDose)) * plan.dose);
+    const scaled = events.map((e, i) => ({ ...e, g: !e.to ? 0 : i ? up5(wet + (plan.water - wet) * (e.to - bloom.to) / (reached - bloom.to)) : wet }));
+    const last = scaled.filter((e) => e.g).pop();
+    last.g = plan.water;
+    let had = 0;
+    const kept = scaled.filter((e) => {
+      if (!e.g) return true;
+      if (e !== last && (e.g - had < SMALLEST || plan.water - e.g < SMALLEST) && !e.valve) return false;
+      had = e.g;
+      return true;
+    });
+    let late = 0, free = 0, filled = 0, n2 = 0, state = bloom.valve;
+    const count = kept.filter((e) => e.g).length, steps2 = [];
+    let at = 0;
+    kept.forEach((e, i) => {
+      const own = i ? 45 + 35 * (i - 1) : 0;
+      const want = (timed ? e.at : own) + late;
+      at = Math.max(want, free);
+      late += at - want;
+      if (e.g) {
+        free = at + Math.ceil((e.g - filled) / POUR_RATE / 5) * 5 + SETTLE;
+        filled = e.g;
+        n2++;
+      }
+      const turn = i && e.valve && e.valve !== state ? e.valve : null;
+      state = e.valve ?? state;
+      if (!e.g) {
+        if (turn) steps2.push({ t: turn === "open" ? "Open valve" : "Close valve", m: clock(at), w: turn === "open" ? "Let it drain." : "Hold the water in." });
+        return;
+      }
+      const final = e === last;
+      if (!i) {
+        steps2.push({ t: `Bloom${valve ? `, valve ${state}` : ""} \u2014 ${e.g}g`, m: clock(0), w: valve ? `Valve ${state}; wet all grounds once.` : "Wet all grounds; use one gentle swirl only." });
+        return;
+      }
+      const name = turn === "open" ? "Open valve" : turn === "closed" ? "Close valve" : final ? "Final pour" : count === 3 ? "First pour" : `Pour ${n2}`;
+      steps2.push({
+        t: `${name}${valve && !turn && state === "closed" ? ", valve closed" : ""} \u2014 to ${e.g}g`,
+        m: clock(at),
+        w: final && plan.ice ? "Finish steadily, draw down over ice, then swirl until almost all of it has melted." : turn === "closed" ? "Add the water and let it steep." : turn === "open" ? "Open the valve, then pour low and centred." : "Low, centred pour; keep the bed level."
+      });
+    });
+    const second = kept[1];
+    if (second && steps2[1]) steps2[0].m = `0:00\u2013${steps2[1].m}`;
+    if (plan.ice) return { steps: steps2, pours: count, timed, finish: null };
+    const words = all.map((s) => s.w ?? "").join(" ; "), said = secs(/\b(?:finish|done|lift brewer)\b[^0-9;]{0,8}(\d+):(\d\d)/i.exec(words));
+    const end = Math.max(said != null && timed ? up5(said * Math.max(1, plan.water / srcWater)) + late : at + (valve && !kept[kept.length - 1].g ? 50 : 100), free + 20);
+    const tail = steps2[steps2.length - 1];
+    if (valve && !kept[kept.length - 1].g) {
+      tail.w = `Let it drain; stop at ${clock(end)}.`;
+      return { steps: steps2, pours: count, timed, finish: [null, end] };
+    }
+    const from = Math.max(free, end - 30);
+    steps2.push({ t: "Drawdown", m: `${clock(from)}\u2013${clock(end)}`, w: "Remove the brewer when the bed is flat." });
+    return { steps: steps2, pours: count, timed, finish: [from, end] };
+  }
+  var LEAN = {
+    Floral: [0.5, 0.95, 0.6, 0.5, 0.3, 0.85],
+    Citrus: [0.5, 0.5, 0.95, 0.7, 0.3, 0.8],
+    Berry: [0.75, 0.5, 0.7, 0.9, 0.55, 0.55],
+    "Stone Fruit": [0.75, 0.6, 0.6, 0.85, 0.5, 0.65],
+    Tropical: [0.8, 0.5, 0.65, 0.95, 0.6, 0.5],
+    "Other Fruit": [0.75, 0.45, 0.65, 0.85, 0.5, 0.6],
+    Sweet: [0.95, 0.4, 0.4, 0.55, 0.7, 0.5],
+    Cocoa: [0.8, 0.3, 0.3, 0.4, 0.9, 0.45],
+    Nutty: [0.75, 0.3, 0.3, 0.35, 0.85, 0.5],
+    Spice: [0.6, 0.5, 0.4, 0.4, 0.8, 0.5],
+    "Winey / Fermented": [0.75, 0.45, 0.6, 0.85, 0.8, 0.35]
+  };
+  function flavourLean(families) {
+    const found = [...new Set(families)].map((f) => LEAN[f]).filter(Boolean);
+    return found.length ? found[0].map((_, i) => found.reduce((s, x) => s + x[i], 0) / found.length) : null;
+  }
+
   // data/principles.json
   var principles_default = [
     {
@@ -2365,7 +2482,7 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
   // packages/diagnosis/diagnosis-engine.ts
   var has2 = (s, ...w) => new RegExp(`\\b(?:${w.join("|")})(?:ness|ish|er)?\\b`).test(s);
   var POSITIVE = ["sweet", "sweetness", "juicy", "clean", "balanced", "delicious", "lovely", "great", "excellent", "perfect", "good", "nice", "beautiful", "syrupy", "silky", "vibrant", "love", "loved"];
-  var clock = (n2) => `${Math.floor(n2 / 60)}:${String(Math.round(n2 % 60)).padStart(2, "0")}`;
+  var clock2 = (n2) => `${Math.floor(n2 / 60)}:${String(Math.round(n2 % 60)).padStart(2, "0")}`;
   function createDiagnosisEngine() {
     return {
       diagnose(expected, outcome, s, cal) {
@@ -2400,7 +2517,7 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
           adjustments.push({ lever: "grind", move: "grind 1 step coarser", loopsTo: loop });
         } else if (slow && (fault || !praised) && !has2(notes, "too strong", "weak", "watery", "boozy", "fermenty")) {
           cause = "slow drawdown";
-          because = `it drained at ${clock(drained)}${target ? ` against a ${clock(target)} finish` : ""}. Fines are likely blocking the paper, and grinding finer would slow it further.`;
+          because = `it drained at ${clock2(drained)}${target ? ` against a ${clock2(target)} finish` : ""}. Fines are likely blocking the paper, and grinding finer would slow it further.`;
           adjustments.push({ lever: "grind", move: "grind 1 step coarser", loopsTo: loop });
         } else if (has2(notes, "bitter", "harsh", "ashy")) {
           cause = "over-extraction";
@@ -2548,19 +2665,19 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
   var MELT_CAL_PER_G = 80;
   var HELD_PER_G = 2;
   var MELT_SHARE = (SERVER_C - SERVE_C) / (MELT_CAL_PER_G + SERVE_C);
-  var up5 = (n2) => Math.ceil(n2 / 5 - 1e-9) * 5;
+  var up52 = (n2) => Math.ceil(n2 / 5 - 1e-9) * 5;
   function chill(dose, water) {
     const coffee = Math.max(0, water - HELD_PER_G * dose), melted = coffee * MELT_SHARE;
     return {
       water,
-      ice: up5(melted),
+      ice: up52(melted),
       drink: Math.round(coffee + melted),
       asHotRatio: +((coffee + melted) / dose + HELD_PER_G).toFixed(1),
       serveC: SERVE_C
     };
   }
   function icedPlan(dose, ratio) {
-    return chill(dose, up5(((ratio - HELD_PER_G) / (1 + MELT_SHARE) + HELD_PER_G) * dose));
+    return chill(dose, up52(((ratio - HELD_PER_G) / (1 + MELT_SHARE) + HELD_PER_G) * dose));
   }
   function chilledTo(dose, water, ice) {
     const coffee = Math.max(0, water - HELD_PER_G * dose);
@@ -2608,6 +2725,8 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
     chill,
     chilledTo,
     icedPlan,
+    shapePours,
+    flavourLean,
     assessFeasibility(input) {
       return feasibilityEngine.analyse(buildObservation(input));
     },
@@ -3372,13 +3491,12 @@ function render(){
 
 function renderRankedRecipeLabel(){
   if(typeof SESSION==='undefined'||!SESSION) return;
-  const top=rankLibrary()[0]?.r;
-  const el=$('#recipeStrategy');
-  if(!top||!el) return;
+  const el=$('#recipeStrategy'), top=CURRENT_PLAN&&planShape(CURRENT_PLAN.dose,CURRENT_PLAN.water,CURRENT_PLAN.ice)?.r;
+  if(!top||!el||activeCafe()) return;
   const format=SESSION.recipeType==='iced'?'iced':'hot';
   const exact=/iced/i.test(`${top.name||''} ${top.full||''}`);
   const adaptation=format==='iced'&&!exact?' adapted for ice':'';
-  el.textContent=`A ${format} plan inspired by ${top.name}${adaptation}. Radar target: ${AX.map((a,i)=>({name:a.key,value:vals[i]})).sort((a,b)=>b.value-a.value).slice(0,2).map(x=>x.name).join(' + ')}.`;
+  el.textContent=`${format==='iced'?'An':'A'} ${format} plan inspired by ${top.name}${adaptation}. Radar target: ${AX.map((a,i)=>({name:a.key,value:vals[i]})).sort((a,b)=>b.value-a.value).slice(0,2).map(x=>x.name).join(' + ')}.`;
 }
 
 function renderReadout(){
@@ -3432,6 +3550,18 @@ function recipeCoffeeFit(r){
   if(roast.includes('medium')&&!roast.includes('light')&&!roast.includes('dark')) fit+=/medium/.test(designed)?0.08:0;
   return Math.max(0,Math.min(1,fit));
 }
+/* How well a recipe suits this coffee: process and roast first, then the country and the tasting notes.
+   It orders recipes. recipeCoffeeFit alone still decides which ones may be used at all. */
+function recipeSuits(r,coffee){
+  if(!SESSION) return coffee;
+  const designed=(r.designed||'').toLowerCase(), E=window.BrewEngine;
+  let fit=coffee;
+  if(/dark/i.test(SESSION.roast||'')&&/light/.test(designed)&&!/dark/.test(designed)) fit-=.2;
+  if(SESSION.origin&&designed.includes(SESSION.origin.toLowerCase())) fit+=.06;
+  const lean=E&&E.flavourLean&&E.flavourLean(SESSION.families||[]);
+  if(lean) fit+=(cupMatch(lean,r.p)-.5)*(r.cupGuess?.25:.5);
+  return Math.max(0,Math.min(1,fit));
+}
 function recipeBrewerFit(r){
   const brewer=SESSION&&SESSION.brewer;
   if(!brewer) return 1;
@@ -3467,23 +3597,23 @@ function rankLibrary(){
   // ice, and the radar can then choose between genuinely different methods.
   const eligible=LIB.filter(recipeIsExecutable);
   const scored=eligible.map(r=>{
-    const shape=cupMatch(vals,r.p), coffee=recipeCoffeeFit(r);
+    const shape=cupMatch(vals,r.p), coffee=recipeCoffeeFit(r), suits=recipeSuits(r,coffee);
     // With no taste evidence behind a cup profile, it moves the ranking half as much.
     const intent=r.cupGuess?(shape+.5)/2:shape;
     const brewer=recipeBrewerFit(r);
     const wantedGeometry=brewerGeometry(SESSION&&SESSION.brewer), recipeGeometry=brewerGeometry(r.brewer);
     const geometry=wantedGeometry==='unknown'||recipeGeometry==='unknown'?0.55:wantedGeometry===recipeGeometry?1:(wantedGeometry==='hybrid'&&/cone|flat|immersion/.test(recipeGeometry)?0.72:0.25);
-    const applicability=.65*coffee+.35*geometry;
+    const applicability=.65*suits+.35*geometry;
     const evidence=recipeEvidenceQuality(r,applicability);
     const exactFormat=/iced/i.test(`${r.name} ${r.full||''}`)===iced;
     const formatFit=exactFormat?1:(iced?0.78:0.72);
     // For iced plans, cup intent must be the dominant signal. A single exact
     // iced source should guide format, not pin every radar shape to one name.
-    const s=iced ? .75*intent+.15*applicability+.10*formatFit : .5*evidence.quality+.5*intent;
-    return {r,s,intent,coffee,brewer,geometry,evidence};
+    const s=iced ? .75*intent+.15*applicability+.10*formatFit : .4*suits+.3*evidence.quality+.3*intent;
+    return {r,s,intent,coffee,suits,brewer,geometry,evidence};
   });
   /* Coffee, format, and brewer geometry are gates. Among the recipes that pass,
-     the cup asked for and the quality of the evidence count equally. */
+     how well each suits this coffee counts most, then the cup asked for and the evidence, equally. */
   const coffeeCompatible=scored.filter(x=>x.coffee>=0.5&&x.geometry>=0.55&&x.evidence.complete>=0.55);
   if(SESSION&&SESSION.brewer){
     const exact=coffeeCompatible.filter(x=>x.brewer===1).sort((a,b)=>b.s-a.s||b.evidence.source-a.evidence.source);
@@ -3514,10 +3644,10 @@ function updateRecipes(){
   }
   bestId=ranked[0].r.id;
   if(list){
-    list.innerHTML=ranked.slice(0,3).map(({r,coffee,evidence})=>`
+    list.innerHTML=ranked.slice(0,3).map(({r,suits,evidence})=>`
       <div class="item"><div class="thumb"><img src="${htmlEsc(r.image||'assets/beans/lume-house.png')}" alt="${htmlEsc(r.name||'Recipe')}" loading="lazy" onerror="this.onerror=null;this.src='assets/beans/lume-house.png'"></div><div>
         <div class="it-t">${r.name}</div>
-        <div class="it-s">${Math.round(evidence.quality*100)}% evidence quality · ${Math.round(coffee*100)}% coffee fit · ${r.short||r.designed}</div>
+        <div class="it-s">${Math.round(evidence.quality*100)}% evidence quality · ${Math.round(suits*100)}% coffee fit · ${r.short||r.designed}</div>
         ${recipeCup(r)}
       </div></div>`).join('');
   }
@@ -3554,6 +3684,16 @@ function recipeMechanism(r){
   if((r?.steps||[]).filter(s=>/pour/i.test(s.t)).length>=3) return 'repeatable pulse structure and even bed saturation';
   return 'controlled contact time and even saturation';
 }
+/* The recipe that sets this plan's pours: the first of the three on show that was made for this brewer,
+   suits the coffee at least half way, and whose method survives scaling. None is fine; the plan then keeps its standard pours and says so. */
+function planShape(dose,water,ice){
+  const E=window.BrewEngine; if(!E||!E.shapePours||!SESSION||!SESSION.brewer) return null;
+  for(const x of rankLibrary().slice(0,3)){
+    const shape=x.brewer===1&&x.suits>=.495&&!/chemex|aeropress/i.test(SESSION.brewer)&&E.shapePours(x.r,{dose,water,ice});
+    if(shape&&recipeIsExecutable({brewer:x.r.brewer,steps:shape.steps})) return {r:x.r,...shape};
+  }
+  return null;
+}
 function setupPlan(){
   const dose=parseFloat(platformParam('dose')?.value||'15')||15;
   const iced=SESSION.recipeType==='iced';
@@ -3568,7 +3708,8 @@ function setupPlan(){
   const grind=platformParam('grind')?.value||'medium-fine';
   const brewer=(SESSION.brewer||'').toLowerCase();
   const decision=PLATFORM_REC&&PLATFORM_REC.decision&&PLATFORM_REC.decision.next;
-  const inspiration=cafe?{name:'your café cup',steps:(cafe.pours||[]).map(()=>({t:'pour',w:''}))}:(rankLibrary()[0]?.r||null);
+  const inspiration=cafe?{name:'your café cup',steps:(cafe.pours||[]).map(()=>({t:'pour',w:''}))}:null;
+  const shape=cafe?null:planShape(dose,water,ice);
   const mechanism=recipeMechanism(inspiration);
   const bloom=roundedGrams(dose*3), first=roundedGrams(water*.6);
   let steps;
@@ -3596,11 +3737,12 @@ function setupPlan(){
     {t:`First pour — to ${roundedGrams(water*.55)}g`,m:'0:40',w:'Pour low and centred to keep the concentrate clean.'},
     {t:`Final pour — to ${water}g`,m:'1:10',w:'Finish steadily, draw down over ice, then swirl until almost all of it has melted.'}
   ];
+  if(shape) steps=[...(iced?[steps[0]]:[]),...shape.steps];
   // Drawdown window in seconds. Only plans that state one get judged on it.
   const range=/(\d+:\d\d)–(\d+:\d\d)/.exec(steps[steps.length-1].t==='Drawdown'?steps[steps.length-1].m:'');
   // Chemex paper drains slower than the cone clock above, so its time is recorded but not judged.
-  const finish=/chemex/.test(brewer)?null:range?[parseClock(range[1]),parseClock(range[2])]:!iced&&/switch/.test(brewer)?[null,180]:null;
-  return {dose,water,ice,chilled,temp,ratio,grind,steps,finish,inspiration,mechanism,notes:[decision?`Decision: ${decision.decision}`:'Generate a decision after logging the coffee.']};
+  const finish=shape?shape.finish:/chemex/.test(brewer)?null:range?[parseClock(range[1]),parseClock(range[2])]:!iced&&/switch/.test(brewer)?[null,180]:null;
+  return {dose,water,ice,chilled,temp,ratio,grind,steps,finish,inspiration:shape?shape.r:inspiration,shape,mechanism,notes:[decision?`Decision: ${decision.decision}`:'Generate a decision after logging the coffee.']};
 }
 /* The café's pour rhythm on a draining brewer: their share of water per pour, our clock. */
 function cafeSteps(pours,water){
@@ -3659,13 +3801,13 @@ function renderRecipe(){
   if(shift){const p=params.find(x=>x[0]==='Grinder target');if(p) p[1]=`${Math.abs(shift)} step${Math.abs(shift)===1?'':'s'} ${shift<0?'finer':'coarser'} than ${plan.grind}`;}
   renderPlanContext();
   set('detailParams',params.map(p=>`<span class="p"><span class="pk">${p[0]}</span><span class="pv">${p[1]}</span></span>`).join(''));
-  const inspiration=plan.inspiration?plan.inspiration.name:'the closest proven filter method';
   const format=SESSION.recipeType==='iced'?'iced':'hot';
+  const article=format==='iced'?'An':'A';
   const adaptation=format==='iced'&&!/iced/i.test(`${plan.inspiration?.name||''} ${plan.inspiration?.full||''}`)?' adapted for ice':'';
   const strategyLine=PLATFORM_REC&&PLATFORM_REC.narrative&&PLATFORM_REC.narrative.strategyLine||`We're optimising ${AX.map((a,i)=>({name:a.key,value:vals[i]})).sort((a,b)=>b.value-a.value).slice(0,2).map(x=>x.name).join(' and ')}.`;
-  set('recipeStrategy',`A ${format} plan inspired by ${htmlEsc(inspiration)}${adaptation}, using ${htmlEsc(plan.mechanism)} for your ${htmlEsc(SESSION.brewer||'brewer')} and ${htmlEsc(SESSION.grinder||'grinder')}. ${htmlEsc(decision.decision)} ${htmlEsc(strategyLine.replace(/^We're optimising\s*/i,''))}`);
+  set('recipeStrategy',`${plan.shape?`${article} ${format} plan inspired by ${htmlEsc(plan.inspiration.name)}${adaptation}, using its ${plan.shape.pours}-pour pattern${plan.shape.timed?' and timing':''}`:plan.inspiration?`${article} ${format} plan inspired by ${htmlEsc(plan.inspiration.name)}, using ${htmlEsc(plan.mechanism)}`:`${article} ${format} plan using Brew Helper’s standard pours`} for your ${htmlEsc(SESSION.brewer||'brewer')} and ${htmlEsc(SESSION.grinder||'grinder')}. ${htmlEsc(decision.decision)} ${htmlEsc(strategyLine.replace(/^We're optimising\s*/i,''))}`);
   const assumptionText=SESSION.assumptions&&SESSION.assumptions.length?` <strong>Assumptions:</strong> ${SESSION.assumptions.map(htmlEsc).join(' ')}`:'';
-  set('whyRecipe',`<p>${htmlEsc(decision.why)} The source recipe contributes its ${htmlEsc(plan.mechanism)}, while incompatible brewer-specific numbers are recalculated for this setup. Expected result: ${decision.expected.map(htmlEsc).join(' and ')}.${assumptionText}</p>`);
+  set('whyRecipe',`<p>${htmlEsc(decision.why)} ${plan.shape?`${htmlEsc(plan.inspiration.name)} sets the pours${plan.shape.timed?' and their timing':'. The source gives no full set of pour times, so the timing is ours'}. Dose, ratio, temperature and grind come from your coffee and setup.`:plan.inspiration?`Your café cup contributes its ${htmlEsc(plan.mechanism)}, while brewer-specific numbers are recalculated for this setup.`:'No published recipe here fits this coffee and brewer closely enough to set the pours, so they are Brew Helper’s own.'} Expected result: ${decision.expected.map(htmlEsc).join(' and ')}.${assumptionText}</p>`);
   const steps=$('#steps');
   if(steps){
     steps.innerHTML=plan.steps.map((s,i)=>{
@@ -3687,8 +3829,10 @@ function renderRecipe(){
 function stepExplain(s){
   const t=(s.t+' '+(s.w||'')).toLowerCase();
   const cap=x=>x?x.charAt(0).toUpperCase()+x.slice(1):'';
-  if(/bloom/.test(t)) return {short:'Wet every ground and let the CO₂ escape so the next pours soak in evenly.',deep:'Fresh coffee holds CO₂ that repels water and makes the bed gush and channel. A 30–45s bloom (~2–3× the dose in water) degasses it, so extraction is even and sweet instead of patchy and sour.'};
-  if(/close|immers/.test(t)) return {short:'Close the valve so the water sits in full contact — this builds body and sweetness.',deep:'Immersion extends contact time without extra agitation, pulling the mid-curve sugars and weight while keeping the cup clean.'};
+  const shut=/, valve closed/.test(t), held=/, valve (open|closed)/.exec(t);
+  if(/bloom/.test(t)) return {short:(held?`Start with the valve ${held[1]}. `:'')+'Wet every ground and let the CO₂ escape so the next pours soak in evenly.',deep:'Fresh coffee holds CO₂ that repels water and makes the bed gush and channel. A 30–45s bloom (~2–3× the dose in water) degasses it, so extraction is even and sweet instead of patchy and sour.'};
+  if(/^open valve — to/.test(t)) return {short:'Open the valve, then pour low and centred.',deep:'Water that runs through the bed after a closed start lifts clarity, while the steep before it has already built sweetness.'};
+  if(/close|immers/.test(t)) return {short:shut?'Keep the valve closed so the water sits in full contact. This builds body and sweetness.':'Close the valve so the water sits in full contact — this builds body and sweetness.',deep:'Immersion extends contact time without extra agitation, pulling the mid-curve sugars and weight while keeping the cup clean.'};
   if(/^drawdown/.test(t)) return {short:'Let the water drain, then remove the brewer when the bed is flat.',deep:'Taking the brewer off on time stops extraction before the bitter, drying tail-end compounds are pulled.'};
   if(/open valve/.test(t)) return {short:'Open the valve and let it drain out — this ends the brew on time.',deep:'Draining on schedule flushes the bed and stops extraction before the bitter, drying tail-end compounds are pulled.'};
   if(/pour/.test(t)) return {short: s.w?cap(s.w).replace(/\.$/,'')+'.':'Pour gently and evenly to keep the bed flat so every ground extracts the same.',deep:'Even, gentle pours keep the coffee level so water passes through all of it equally. Hard or lopsided pours over-extract some grounds and under-extract others at once — sour and drying together.'};
@@ -3715,7 +3859,7 @@ function cueFor(step){
   const grams=stepGrams(step);
   if(!grams) return htmlEsc(step.label);
   const before=Math.max(0,...TIMER.steps.filter(s=>s.i<step.i).map(stepGrams)), add=grams-before;
-  const valve=/close valve/i.test(step.label)?'Close valve, pour to ':/bloom/i.test(step.label)?'Bloom to ':/fill/i.test(step.label)?'Fill to ':'Pour to ';
+  const valve=/close valve/i.test(step.label)?'Close valve, pour to ':/open valve/i.test(step.label)?'Open valve, pour to ':/bloom/i.test(step.label)?'Bloom to ':/fill/i.test(step.label)?'Fill to ':'Pour to ';
   return `${valve}${grams}g<small>+${add}g, about ${Math.round(add/POUR_RATE)}s at ${POUR_RATE} g/s</small>`;
 }
 function renderTimer(){
@@ -4388,7 +4532,15 @@ function inferAltitude(text){
 }
 function autofillField(name,value){
   const el=document.querySelector('[data-f="'+name+'"]');
-  if(el&&value&&!el.value){el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));}
+  if(el&&value&&!el.value){el.value=value;el.dispatchEvent(new Event('change',{bubbles:true}));el.dataset.auto=el.value;}
+}
+/* Values the page filled in belong to the coffee they were read from. A new coffee starts without them;
+   anything the brewer chose, or that came with a saved bag, stays. */
+let LAST_COFFEE='';
+function clearAutofill(text){
+  if(text===LAST_COFFEE) return;
+  LAST_COFFEE=text;
+  $$('[data-f][data-auto]').forEach(el=>{if(el.value===el.dataset.auto){el.value='';el.dispatchEvent(new Event('change',{bubbles:true}));}delete el.dataset.auto;});
 }
 function platformInput(){
   const origin=(document.querySelector('[data-f="origin"]')||{}).value||'';
@@ -4447,6 +4599,7 @@ $$('#recipeTypeToggle .chip').forEach(b=>b.addEventListener('click',async()=>{
 $('#brewBtn').addEventListener('click',async()=>{
   const get=k=>{const el=document.querySelector('[data-f="'+k+'"]');return el&&el.value?el.value:'';};
   const text=$('#brewText').value.trim();
+  clearAutofill(text);
   const coffeeDbSearch=coffeeDbTerms(text);
   // Give CoffeeDB a moment to help read the coffee, then carry on; a late answer still fills its card.
   const lookup=loadCoffeeDbLots(coffeeDbSearch);
@@ -4503,7 +4656,7 @@ $('#brewBtn').addEventListener('click',async()=>{
   PROTO_CTX={process,ageStr:age,roast,fams};
   refreshProtocol();
   PLATFORM_REC=null;
-  SESSION={coffee:title||'Untitled coffee',process,roast,age,flavours:flav.map(f=>f.c),brewer,grinder,recipeType:SESSION.recipeType,databaseProfile,origin,imageUrl:beanImage,assumptions,
+  SESSION={coffee:title||'Untitled coffee',process,roast,age,flavours:flav.map(f=>f.c),families:fams,brewer,grinder,recipeType:SESSION.recipeType,databaseProfile,origin,imageUrl:beanImage,assumptions,
     roastAgeDays,beanId:bag?bag.id:'',gearKnown:Boolean(get('brewer')&&get('grinder')),cafe:readCafe()};
   resetDebrief();
   toast('Logged — building your recommendation');
@@ -4593,7 +4746,7 @@ function renderBeans(){
   const list=$('#beansList'),open=$('#bagSaveOpen'),panel=$('#bagSave'),date=$('#bagDate'),text=$('#brewText');
   if(!list||!open) return;
   const field=f=>document.querySelector('[data-f="'+f+'"]');
-  const put=(f,v)=>{const el=field(f);if(el){el.value=v||'';el.dispatchEvent(new Event('change',{bubbles:true}));}};
+  const put=(f,v)=>{const el=field(f);if(el){el.value=v||'';delete el.dataset.auto;el.dispatchEvent(new Event('change',{bubbles:true}));}};
   const show=on=>{panel.hidden=!on;open.setAttribute('aria-expanded',on);};
   list.addEventListener('click',e=>{
     const card=e.target.closest('.bag'); if(!card) return;
@@ -4676,7 +4829,7 @@ $$('[data-rescue]').forEach(b=>b.addEventListener('click',()=>{
   const first=TIMER.steps.find(s=>s.at>0), end=TIMER.steps[TIMER.steps.length-1];
   const advice=window.BrewEngine.rescue({problem:b.dataset.rescue,brewer:SESSION.brewer,elapsed:TIMER.elapsed,
     firstPourAt:first?first.at:45,waterLeftG:Math.max(0,CURRENT_PLAN.water-poured),
-    valveClosed:/close valve/i.test(cur&&cur.label||''),finishBy:(end?end.at:150)+60});
+    valveClosed:/close valve|valve closed/i.test(cur&&cur.label||''),finishBy:(end?end.at:150)+60});
   BREW_TRACE.rescue={problem:b.dataset.rescue,at:Math.round(TIMER.elapsed)};
   $$('[data-rescue]').forEach(x=>x.setAttribute('aria-pressed',x===b));
   $('#rescueOut').innerHTML=`<b>${htmlEsc(advice.move)}</b><span class="support">${htmlEsc(advice.why)}</span>${advice.nextTime?`<div class="micro" style="margin-top:6px">${htmlEsc(advice.nextTime)}</div>`:''}`;
@@ -4751,7 +4904,7 @@ function historyThumb(text,imageUrl){
   return coffeeThumb(text,String(imageUrl||'').startsWith('assets/')?imageUrl:'','Saved coffee');
 }
 function logBrew(){
-  const rec=LIB.find(r=>r.id===bestId)||{};
+  const rec=LIB.find(r=>r.id===(CURRENT_PLAN&&CURRENT_PLAN.inspiration||{}).id)||{};
   const brews=loadBrews();
   const origin=(document.querySelector('[data-f="origin"]')||{}).value||SESSION.origin||'';
   const fromMatch=String(SESSION.coffee||'').match(/^(.+?)\s+from\s+([^.,\n]+)/i);

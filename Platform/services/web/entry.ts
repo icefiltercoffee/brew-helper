@@ -3,6 +3,7 @@
  * Exposes the full loop: recommend → (brew) → diagnose → learn, with a session-held
  * user/equipment model so the NEXT recommendation reflects what was learned.
  */
+import { shapePours, flavourLean } from '../../packages/recipe/shape';
 import principlesData from '../../data/principles.json';
 import { composeEngineStatic } from '../../packages/engine/compose-static';
 import { recommend } from '../../packages/engine/orchestrator';
@@ -41,7 +42,7 @@ function buildObservation(input: BrowserRecommendationInput): Observation {
 }
 
 (globalThis as any).BrewEngine = {
-  coupleRadarValues, bagAge, finalGrind, findCarryover, parseCafeRecipe, cafeNotes, rescue, chill, chilledTo, icedPlan,
+  coupleRadarValues, bagAge, finalGrind, findCarryover, parseCafeRecipe, cafeNotes, rescue, chill, chilledTo, icedPlan, shapePours, flavourLean,
   assessFeasibility(input: BrowserRecommendationInput) {
     return feasibilityEngine.analyse(buildObservation(input));
   },

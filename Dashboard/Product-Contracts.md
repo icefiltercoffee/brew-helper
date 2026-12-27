@@ -44,7 +44,9 @@
 - **Café cup:** strength, water temperature and pour rhythm may carry over. Grinder settings and timing never do, and the science gate still applies.
 - **Iced (Joseph, 2026-12):** every iced plan gets its ice from a heat balance, and its hot water is set so that coffee plus meltwater keeps the plan's strength. Iced library recipes are checked against the same balance. The assumptions sit in `Platform/packages/recipe/iced.ts`.
 - **The plan follows the cup (Joseph, 2026-12):** the cup asked for sets the plan's ratio and, for acidity, one grind step. The plan and the advice read the same table, `Platform/packages/recipe/cup-target.ts`. Water temperature follows roast and bag age, never the cup. A café cup, a past lesson or a reported fault still comes first.
-- **The cup leads (Joseph, 2026-12):** among recipes that fit the coffee and brewer, the cup asked for and evidence quality count equally. Each recipe shows what its source says is in the cup.
+- **The cup leads (Joseph, 2026-12):** among recipes that fit the coffee and brewer, how well each suits the coffee (process, roast, country, tasting notes) counts most, then the cup asked for and evidence quality, equally. Each recipe shows what its source says is in the cup.
+- **Recipes shape the pours (Joseph, 2026-12-27):** the first of the three recipes on show that was made for the brewer, and suits the coffee at least half way, sets the plan's pour pattern, valve moves and stated times. Dose, water, ratio, temperature and grind stay with the engine. Blooms stay at 2 to 3 times the dose. When no recipe qualifies, the plan uses its standard pours and says so; it never says "inspired by" without using the recipe.
+- **A new coffee starts clean:** values the page read from one coffee are cleared when another is typed. The brewer's own choices stay.
 - **Brew rescue:** one move, using only the brewer in hand and the water left to pour.
 
 ### Taste Guide (approved by Joseph, 2026-12)
