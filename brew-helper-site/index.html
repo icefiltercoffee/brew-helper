@@ -2668,13 +2668,6 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
       <p>Improve your brewing with science, pro recipes and experiences.</p>
       <div class="bh-cue"><span class="bh-mouse"></span><span>Scroll to brew</span></div>
     </div>
-    <!-- The café is the menu: each label is pinned to an object in the background. -->
-    <nav class="cafe-menu" id="cafeMenu" aria-label="Explore the café">
-      <a href="#new-brew" data-spot="brew"><i aria-hidden="true"></i><span>Brew a coffee</span></a>
-      <a href="#reflection" data-spot="taste"><i aria-hidden="true"></i><span>Log a taste</span></a>
-      <a href="#taste-guide" data-spot="notes" data-tab="notes"><i aria-hidden="true"></i><span>Trace a note</span></a>
-      <a href="#taste-guide" data-spot="map" data-tab="map"><i aria-hidden="true"></i><span>Flavour map</span></a>
-    </nav>
   </section>
 
   <!-- ============ 01 · NEW BREW (input) ============ -->
@@ -2704,9 +2697,17 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
       <div class="fields">
         <div class="field"><label class="label" for="set-origin">Country of origin</label><div class="select"><select data-f="origin" id="set-origin" required>
           <option value="" disabled selected hidden>Select…</option>
-          <option>Colombia</option><option>Ethiopia</option><option>Kenya</option><option>Brazil</option>
-          <option>Guatemala</option><option>Costa Rica</option><option>Panama</option><option>Rwanda</option>
-          <option>Indonesia</option><option>Other</option></select></div></div>
+          <option>Angola</option><option>Bolivia</option><option>Brazil</option><option>Burundi</option><option>Cambodia</option><option>Cameroon</option>
+          <option>Central African Republic</option><option>China</option><option>Colombia</option><option>Costa Rica</option><option>Côte d'Ivoire</option><option>Cuba</option>
+          <option>Dominican Republic</option><option>DR Congo</option><option>Ecuador</option><option>El Salvador</option><option>Ethiopia</option><option>Gabon</option>
+          <option>Ghana</option><option>Guatemala</option><option>Guinea</option><option>Haiti</option><option>Hawaii</option><option>Honduras</option>
+          <option>India</option><option>Indonesia</option><option>Jamaica</option><option>Kenya</option><option>Laos</option><option>Liberia</option>
+          <option>Madagascar</option><option>Malawi</option><option>Malaysia</option><option>Mexico</option><option>Mozambique</option><option>Myanmar</option>
+          <option>Nepal</option><option>Nicaragua</option><option>Nigeria</option><option>Panama</option><option>Papua New Guinea</option><option>Peru</option>
+          <option>Philippines</option><option>Puerto Rico</option><option>Rwanda</option><option>Sierra Leone</option><option>South Sudan</option><option>Sri Lanka</option>
+          <option>Taiwan</option><option>Tanzania</option><option>Thailand</option><option>Timor-Leste</option><option>Togo</option><option>Uganda</option>
+          <option>Venezuela</option><option>Vietnam</option><option>Yemen</option><option>Zambia</option><option>Zimbabwe</option>
+          <option>Other</option></select></div></div>
 
         <div class="field"><label class="label" for="set-process">Process</label><div class="select"><select data-f="process" id="set-process" required>
           <option value="" disabled selected hidden>Select…</option>
@@ -2938,7 +2939,7 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
         <div class="target" id="cueTarget"></div>
         <div class="now" id="timerNow">Ready when you are.</div>
         <div class="ctrl">
-          <button class="btn btn-primary" id="timerDone" hidden>Drained</button>
+          <button class="btn btn-primary" id="timerDone" hidden>Stop</button>
           <button class="btn btn-primary" id="timerToggle">Start</button>
           <button class="btn btn-ghost" id="timerReset">Reset</button>
           <button class="btn btn-quiet" id="timerSound" aria-pressed="true">Sound on</button>
@@ -3103,7 +3104,8 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
         <div class="comm-list" id="similarCoffeeList"><div class="micro" style="color:var(--ink-3)">Log a coffee to see matching CoffeeDB lots.</div></div>
       </div>
       <div class="card hover">
-        <div class="label" style="margin-bottom:14px">Supporting method evidence</div>
+        <div class="label">Recipes to try with this coffee</div>
+        <div class="micro" style="margin:6px 0 14px;color:var(--ink-3)">Published recipes that may suit this coffee and your brewer, and help bring out the bean’s flavours. Try one next, or borrow an idea for your plan.</div>
         <div class="comm-list" id="successList"></div>
       </div>
       <div class="card hover">
@@ -3747,7 +3749,7 @@ function renderTimer(){
   $$('#steps .step-row').forEach((row,i)=>row.classList.toggle('active',!!cur&&cur.i===i&&el>0.5&&!done));
   document.dispatchEvent(new Event('bh:tick'));
 }
-function finishWord(){return SESSION&&SESSION.brewer==='aeropress'?'Pressed':'Drained';}
+function finishWord(){return SESSION&&SESSION.brewer==='aeropress'?'Pressed':'Stop';}
 
 /* Cues: three short ticks, then a long tone on the pour. Vibration where the phone supports it. */
 let CUE_AUDIO=null, WAKE=null;
@@ -4063,10 +4065,10 @@ const BEANS={
   handege:{title:'Kenya Handege',origin:'Kenya',roast:'Medium-light',process:'Washed',altitude:'1,700–2,000 masl',
     img:'assets/beans/kenya-handage.jpg',
     text:"Kenya Handege — SL28, SL34. Kiambu, Kenya · 1800m. Fully washed. Roaster: Lume. Light-medium roast. Blackcurrant, waxberry, apple."},
-  sidra:{title:'La Papaya Ecuador Sidra',origin:'Other',roast:'Medium-light',process:'Washed',altitude:'2,000+ masl',
+  sidra:{title:'La Papaya Ecuador Sidra',origin:'Ecuador',roast:'Medium-light',process:'Washed',altitude:'2,000+ masl',
     img:'assets/beans/la-papaya-ecuador-sidra.jpg',
     text:"La Papaya Ecuador — Sidra. Saraguro, Loja, Ecuador · 2000m. Washed. Roaster: Lume. Light-medium roast. Lemongrass, white tea, yuzu."},
-  mejorado:{title:'La Papaya Ecuador Typica Mejorado',origin:'Other',roast:'Medium-light',process:'Washed',altitude:'2,000+ masl',
+  mejorado:{title:'La Papaya Ecuador Typica Mejorado',origin:'Ecuador',roast:'Medium-light',process:'Washed',altitude:'2,000+ masl',
     img:'assets/beans/la-papaya-ecuador-typica-mejorado.jpg',
     text:"La Papaya Ecuador — Typica Mejorado. Saraguro, Loja, Ecuador · 2000m. Washed. Roaster: Lume. Light-medium roast. Chrysanthemum, apricot, honey."}
 };
@@ -4370,7 +4372,10 @@ function platformAgeDays(age){return {'Fresh (0–3 days)':2,'4–7 days':5,'8�
 function inferOrigin(text){
   const t=(text||'').toLowerCase();
   const options=[...document.querySelectorAll('[data-f="origin"] option')].map(o=>o.value).filter(v=>v&&v!=='Other');
-  return options.find(v=>t.includes(v.toLowerCase()))||'';
+  // Whole names or their adjectives (Kenya, Kenyan). The first country written wins, so Papua New Guinea is not read as Guinea.
+  const also={'DR Congo':'drc|democratic republic of (?:the )?congo','China':'yunnan',"Côte d'Ivoire":'ivory coast'};
+  const at=v=>t.replace(/’/g,"'").search(new RegExp('\\b(?:'+v.toLowerCase()+(also[v]?'|'+also[v]:'')+')(?:n|an|ian|nian)?s?\\b'));
+  return options.map(v=>[v,at(v)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1])[0]?.[0]||'';
 }
 function inferAltitude(text){
   const match=(text||'').replace(/,/g,'').match(/(\d{3,4})\s*(?:m|masl)\b/i);

@@ -135,7 +135,7 @@ Anchors (per Visual Principles): **Bean Card**, **Extraction Radar**, **Recipe C
 - **States:** default · active destination · mobile (collapsed hamburger).
 - **Used in:** App shell, persistent.
 - **Folder:** `/Layout`
-- **On the site:** four café labels pinned to objects in the opening scene (Brew a coffee · Log a taste · Trace a note · Flavour map), then a small menu once scrolled (Brew · Recipe · Taste · Guide). Links only; neither shows brew progress.
+- **On the site:** no labels on the opening scene (removed by Joseph, 2026-12-27); a small menu once scrolled (Brew · Recipe · Taste · Guide). Links only; it does not show brew progress.
 
 ### 12b. Pour Line
 - **Responsibility:** Show the plan's water over time, drawn from its own steps. Hidden when a step has no clock time.

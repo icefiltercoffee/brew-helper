@@ -1,54 +1,19 @@
-/* The café as a menu, the site menu and the pour line. Links and pictures only:
+/* The site menu and the pour line. Links and pictures only:
    nothing here owns or changes the brew session. Styles: cafe.css. */
 (() => {
   'use strict';
   const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
   const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-  /* ---------- labels pinned to the picture ---------- */
-  const menu = $('#cafeMenu'), img = $('#bh-bg'), scene = $('#bh-scene'), dock = $('#bhMenu');
-  // Where each object sits, as a share of the picture: [landscape, portrait].
-  const SPOT = {
-    brew: [[.2328, .692], [.497, .695]],
-    taste: [[.346, .830], [.81, .835]],
-    notes: [[.547, .870], [.17, .487]],
-    map: [[.828, .464], [.70, .467]]
-  };
-  // The opening words, line by line, where they sit before any scrolling.
-  const words = () => $$('.bh-hero .kick,.bh-hero h1,.bh-hero p,.bh-hero .bh-cue>span').flatMap(e => {
-    const r = document.createRange(); r.selectNodeContents(e);
-    return (e.childNodes.length ? [...r.getClientRects()] : [e.getBoundingClientRect()]).filter(b => b.width)
-      .map(b => ({ l: b.left, r: b.right, t: b.top + scrollY, b: b.bottom + scrollY }));
-  });
-  const GAP = 6, clash = (a, b) => a.l < b.r + GAP && b.l < a.r + GAP && a.t < b.b + GAP && b.t < a.b + GAP;
-  function pin() {
-    if (!img.naturalWidth) return;
-    const w = scene.clientWidth, h = scene.clientHeight, tall = img.currentSrc.includes('mobile') ? 1 : 0;
-    const k = Math.max(w / img.naturalWidth, h / img.naturalHeight), W = img.naturalWidth * k, H = img.naturalHeight * k;
-    const taken = words();
-    for (const a of menu.children) {
-      const [x, y] = SPOT[a.dataset.spot][tall], label = a.lastElementChild, half = a.offsetWidth / 2, tag = label.offsetHeight;
-      const px = Math.min(w - half - 12, Math.max(half + 12, (w - W) * .5 + x * W)), py = Math.min(h - 26, (h - H) * .7 + y * H);
-      const at = top => ({ l: px - label.offsetWidth / 2, r: px + label.offsetWidth / 2, t: top, b: top + tag });
-      const over = at(py - 22 - tag), under = at(py + 22);
-      // The label sits above its light, or below it when words are already there.
-      const flip = taken.some(t => clash(over, t)) && under.b < h && !taken.some(t => clash(under, t));
-      a.classList.toggle('under', flip); taken.push(flip ? under : over);
-      a.style.transform = `translate(${Math.round(px - half)}px,${Math.round(flip ? py - 22 : py - a.offsetHeight + 22)}px)`;
-    }
-    menu.classList.add('set');
-  }
-  img.addEventListener('load', pin); addEventListener('resize', pin); document.fonts?.ready.then(pin); pin();
-
+  /* ---------- site menu ---------- */
+  const dock = $('#bhMenu');
   const visit = e => {
     const a = e.target.closest('a'); if (!a) return;
     e.preventDefault();
-    if (a.dataset.tab) $('#tg-t-' + a.dataset.tab)?.click();
     const to = $(a.hash);
     to.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
     to.tabIndex = -1; to.style.outline = 'none'; to.focus({ preventScroll: true });
   };
-  menu.onclick = visit;
   // Folded, the site menu shows one name; the first tap opens it, the next one travels.
   dock.onclick = e => {
     if (!dock.classList.contains('fold')) return visit(e);
@@ -61,7 +26,7 @@
     const top = scrollY < innerHeight * .18;
     // On a phone the menu folds to the current section while reading down, and opens on the way up.
     if (Math.abs(scrollY - lastY) > 6) { reading = innerWidth <= 640 && scrollY > lastY; lastY = scrollY; }
-    menu.classList.toggle('away', !top); dock.classList.toggle('away', top); faq.classList.toggle('mini', !top);
+    dock.classList.toggle('away', top); faq.classList.toggle('mini', !top);
     const here = spots.filter(([, s]) => s.getBoundingClientRect().top < innerHeight * .5).pop();
     for (const [a] of spots) here && a === here[0] ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
     const fold = reading && !dock.querySelector('a:focus-visible'), shown = here ? here[0] : spots[0][0];
