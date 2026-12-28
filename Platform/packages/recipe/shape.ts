@@ -74,12 +74,13 @@ export function shapePours(source: SourceRecipe, plan: { dose: number; water: nu
   // Each pour gets the time it needs at 5 g/s before the next begins; anything later moves with it.
   let late = 0, free = 0, filled = 0, n = 0, state = bloom.valve;
   const count = kept.filter(e => e.g).length, steps: ShapedStep[] = [];
-  // Untimed pours: the recipe's own interval, or an even beat that leaves the last pour as long to drain as the others.
+  // Untimed pours: the recipe's own interval, counted from the end of one pour to the start of the next, or an even beat that leaves the last pour as long to drain as the others.
   const beat = /(\d+)(?:–(\d+))?\s*s intervals/.exec(all.map(s => s.w ?? '').join(' ; '));
-  const gap = Math.min(35, beat ? +(beat[2] ?? beat[1]) : Math.floor((ends - 45) / Math.max(1, count - 1) / 5) * 5);
+  const rest = beat ? +(beat[2] ?? beat[1]) : null;
+  const gap = Math.min(35, Math.floor((ends - 45) / Math.max(1, count - 1) / 5) * 5);
   let at = 0;
   kept.forEach((e, i) => {
-    const own = i ? 45 + gap * (i - 1) : 0;
+    const own = !i ? 0 : i > 1 && rest != null ? free - SETTLE + rest : 45 + gap * (i - 1);
     const want = (timed ? e.at! : own) + late;
     at = Math.max(want, free); late += at - want;
     if (e.g) { free = at + Math.ceil((e.g - filled) / POUR_RATE / 5) * 5 + SETTLE; filled = e.g; n++; }

@@ -704,10 +704,11 @@ window.BH_DATA={"axes":["Sweetness","Floral","Acidity","Juiciness","Body","Clari
     let late = 0, free = 0, filled = 0, n2 = 0, state = bloom.valve;
     const count = kept.filter((e) => e.g).length, steps2 = [];
     const beat = /(\d+)(?:–(\d+))?\s*s intervals/.exec(all.map((s) => s.w ?? "").join(" ; "));
-    const gap = Math.min(35, beat ? +(beat[2] ?? beat[1]) : Math.floor((ends - 45) / Math.max(1, count - 1) / 5) * 5);
+    const rest = beat ? +(beat[2] ?? beat[1]) : null;
+    const gap = Math.min(35, Math.floor((ends - 45) / Math.max(1, count - 1) / 5) * 5);
     let at = 0;
     kept.forEach((e, i) => {
-      const own = i ? 45 + gap * (i - 1) : 0;
+      const own = !i ? 0 : i > 1 && rest != null ? free - SETTLE + rest : 45 + gap * (i - 1);
       const want = (timed ? e.at : own) + late;
       at = Math.max(want, free);
       late += at - want;
@@ -3749,13 +3750,18 @@ function setupPlan(){
   const finish=shape?shape.finish:/chemex/.test(brewer)?null:range?[parseClock(range[1]),parseClock(range[2])]:!iced&&/switch/.test(brewer)?[null,180]:null;
   return {dose,water,ice,chilled,temp,ratio,grind,steps,finish,inspiration:shape?shape.r:inspiration,shape,mechanism,notes:[decision?`Decision: ${decision.decision}`:'Generate a decision after logging the coffee.']};
 }
-/* The café's pour rhythm on a draining brewer: their share of water per pour, our clock. */
+/* The café's pour rhythm on a draining brewer: their share of water per pour, our clock.
+   A pour drains in proportion to its size, at the standard plan's rate (100 g in 50 to 80 s), and pours sit closer together when there are more of them, so the brew ends by 3:00 whenever the water can be poured in time. */
 function cafeSteps(pours,water){
-  const targets=[...new Set(pours.map(f=>roundedGrams(water*f)))], last=45+35*(targets.length-2);
+  const targets=[...new Set(pours.map(f=>roundedGrams(water*f)))], n=targets.length, up=s=>Math.ceil(s/5)*5;
+  const size=i=>targets[i]-(targets[i-1]||0), pour=i=>up(size(i)/POUR_RATE), drain=Math.min(80,Math.max(30,size(n-1)*.8));
+  const longest=Math.max(0,...targets.map((_,i)=>i&&i<n-1?pour(i)+5:0));
+  const gap=n>2?Math.min(Math.max(35,longest),Math.max(longest,Math.floor((180-drain-pour(n-1)-45)/(n-2)/5)*5)):0;
+  const poured=45+gap*(n-2)+pour(n-1);
   return targets.map((g,i)=>i===0
     ?{t:`Bloom — ${g}g`,m:'0:00–0:45',w:'Wet all grounds; use one gentle swirl only.'}
-    :{t:`${i===targets.length-1?'Final pour':`Pour ${i+1}`} — to ${g}g`,m:fmt(45+35*(i-1)),w:'Low, centred pour; keep the bed level.'})
-    .concat({t:'Drawdown',m:`${fmt(last+70)}–${fmt(last+100)}`,w:'Remove the brewer when the bed is flat.'});
+    :{t:`${i===n-1?'Final pour':`Pour ${i+1}`} — to ${g}g`,m:fmt(45+gap*(i-1)),w:'Low, centred pour; keep the bed level.'})
+    .concat({t:'Drawdown',m:`${fmt(up(poured+drain*.625))}–${fmt(up(poured+drain))}`,w:'Remove the brewer when the bed is flat.'});
 }
 /* Bag age, past cups and the cup asked for can all move the grind; the engine adds them into one instruction. */
 function planGrind(){

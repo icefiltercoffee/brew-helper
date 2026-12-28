@@ -24,6 +24,12 @@ for (const r of lib) { // at the source's own dose and water, the plan must end 
 }
 check('no stated finish, no shape', shapePours({ ...by('RCP-0020'), total: null }, { dose: 15, water: 255 }) === null);
 check('Winton keeps his 2:40 finish', shapePours(by('RCP-0020'), { dose: 15, water: 255 }).finish[1] === 160);
+for (const r of lib.filter(r => !/switch/i.test(r.brewer))) { // no long empty wait after the last pour
+  const x = shapePours(r, { dose: 15, water: 255 }); if (!x) continue;
+  const p = x.steps.filter(g), last = g(p.at(-1)) - g(p.at(-2)), drain = x.finish[1] - at(p.at(-1)) - last / 5;
+  check(`${r.id} drains ${Math.round(drain)} s after a ${last} g pour`, drain <= 80);
+}
+check('Apartment Coffee waits 30 s between pours', shapePours(by('RCP-0005'), { dose: 15, water: 255 }).steps.slice(1, 4).map(at).join() === '45,90,135');
 check('a hot brew under 2:00 is turned down', shapePours(by('RCP-0019'), { dose: 15, water: 255 }) === null);
 check('several library recipes can shape a plan', shaped > 40);
 const kasuya = shapePours(by('RCP-0016'), { dose: 20, water: 300 });
