@@ -4,16 +4,18 @@
  *
  * A recipe is turned down (null) when its method cannot survive that: a bloom beyond 4x the dose, a far
  * stronger brew, or a valve
- * brewer whose valve moves or times are not stated. Nothing is guessed. When a cone or flat recipe gives no
- * complete set of times, the plan's own clock is used and `timed` is false.
+ * brewer whose valve moves or times are not stated, or no stated finish. The plan ends when the recipe says it
+ * ends, plus the seconds any extra water takes to pour. When a cone or flat recipe gives no complete set of
+ * times, its pours are spaced evenly inside that finish and `timed` is false.
  */
 export interface SourceStep { t?: string; m?: string; w?: string }
-export interface SourceRecipe { brewer?: string; dose?: string | number; water?: string | number; steps?: SourceStep[] }
+export interface SourceRecipe { brewer?: string; dose?: string | number; water?: string | number; total?: number | null; steps?: SourceStep[] }
 export interface ShapedStep { t: string; m: string; w: string }
 export interface Shape { steps: ShapedStep[]; pours: number; timed: boolean; finish: [number | null, number] | null }
 
 const BLOOM_MIN = 2, BLOOM_MAX = 3, BLOOM_LIMIT = 4;  // times the dose; past the limit it is a different method
 const RATIO_LIMIT = 1.5;
+const FASTEST = 120;                                  // s; a shorter hot brew relies on a far coarser grind than the plan's
 const POUR_RATE = 5, SETTLE = 5, SMALLEST = 20;       // g/s, s between pours, g
 const up5 = (n: number) => Math.ceil(n / 5 - 1e-9) * 5;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -38,6 +40,9 @@ export function shapePours(source: SourceRecipe, plan: { dose: number; water: nu
   if (!(srcDose > 0) || !(srcWater > 0) || (valve && plan.ice)) return null;
   // A far stronger recipe is timed for far less water per gram; its clock would under-extract this plan.
   if (!plan.ice && (plan.water / plan.dose) / (srcWater / srcDose) > RATIO_LIMIT) return null;
+
+  if (!source.total) return null;
+  const ends = up5(source.total + Math.max(0, plan.water - srcWater) / POUR_RATE);
 
   type Event = { to: number; at: number | null; valve: 'open' | 'closed' | null };
   const events: Event[] = [];
@@ -69,9 +74,12 @@ export function shapePours(source: SourceRecipe, plan: { dose: number; water: nu
   // Each pour gets the time it needs at 5 g/s before the next begins; anything later moves with it.
   let late = 0, free = 0, filled = 0, n = 0, state = bloom.valve;
   const count = kept.filter(e => e.g).length, steps: ShapedStep[] = [];
+  // Untimed pours: the recipe's own interval, or an even beat that leaves the last pour as long to drain as the others.
+  const beat = /(\d+)(?:–(\d+))?\s*s intervals/.exec(all.map(s => s.w ?? '').join(' ; '));
+  const gap = Math.min(35, beat ? +(beat[2] ?? beat[1]) : Math.floor((ends - 45) / Math.max(1, count - 1) / 5) * 5);
   let at = 0;
   kept.forEach((e, i) => {
-    const own = i ? 45 + 35 * (i - 1) : 0;
+    const own = i ? 45 + gap * (i - 1) : 0;
     const want = (timed ? e.at! : own) + late;
     at = Math.max(want, free); late += at - want;
     if (e.g) { free = at + Math.ceil((e.g - filled) / POUR_RATE / 5) * 5 + SETTLE; filled = e.g; n++; }
@@ -86,9 +94,8 @@ export function shapePours(source: SourceRecipe, plan: { dose: number; water: nu
   const second = kept[1]; if (second && steps[1]) steps[0].m = `0:00–${steps[1].m}`;
   if (plan.ice) return { steps, pours: count, timed, finish: null };
 
-  // Finish: the source's own time where it gives one, longer when there is more water to drain; otherwise the plan's usual drawdown.
-  const words = all.map(s => s.w ?? '').join(' ; '), said = secs(/\b(?:finish|done|lift brewer)\b[^0-9;]{0,8}(\d+):(\d\d)/i.exec(words));
-  const end = Math.max(said != null && timed ? up5(said * Math.max(1, plan.water / srcWater)) + late : at + (valve && !kept[kept.length - 1].g ? 50 : 100), free + 20);
+  const end = Math.max(ends + late, free + 20);
+  if (end < FASTEST || end - ends > 10) return null;  // too fast for this grind, or its finish cannot be met at 5 g/s
   const tail = steps[steps.length - 1];
   if (valve && !kept[kept.length - 1].g) { tail.w = `Let it drain; stop at ${clock(end)}.`; return { steps, pours: count, timed, finish: [null, end] }; }
   const from = Math.max(free, end - 30);

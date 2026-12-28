@@ -190,6 +190,15 @@ def compute_confidence(block, tier):
     return {"score": score, "level": level}
 
 
+def stated_total(block):
+    """The recipe's own finish in seconds; the later end when it states a range. None when it gives no plain number."""
+    for key in ("total_time_s", "drawdown_target_s"):
+        m = re.search(rf'^{key}: *"?(\d+)(?:–(\d+))?"?\s*(?:#.*)?$', block, re.M)
+        if m:
+            return int(m[2] or m[1])
+    return None
+
+
 def parse_recipe(path, sources, tiers):
     block = yaml_block(path.read_text(encoding="utf-8"))
     rid = field(block, "id") or path.stem
@@ -208,6 +217,7 @@ def parse_recipe(path, sources, tiers):
         "temp": (field(block, "water_temp_c") or "").replace('"', "") + ("°C" if re.fullmatch(r"\d+", str(field(block, "water_temp_c") or "")) else ""),
         "dose": field(block, "dose_g") or "",
         "water": field(block, "water_g") or "",
+        "total": stated_total(block),
         "ratio": field(block, "ratio") or "",
         "p": parse_profile(block),
         "designed": parse_designed(block) or "any coffee",

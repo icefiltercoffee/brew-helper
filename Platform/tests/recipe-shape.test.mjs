@@ -18,6 +18,13 @@ for (const r of lib) for (const plan of [{ dose: 15, water: 255 }, { dose: 20, w
   check(`${name} steps run in order`, x.steps.every((s, i) => !i || at(s) > at(x.steps[i - 1]) || s.t === 'Drawdown'));
   if (x.finish) check(`${name} finishes after the last pour`, x.finish[1] >= at(pours.at(-1)) + 20 && (x.finish[0] ?? 0) < x.finish[1]);
 }
+for (const r of lib) { // at the source's own dose and water, the plan must end when the source says it does
+  const x = shapePours(r, { dose: +r.dose, water: Math.ceil(+r.water / 5) * 5 });
+  if (x) check(`${r.id} ends within 10 s of its stated finish`, Math.abs(x.finish[1] - r.total) <= 10);
+}
+check('no stated finish, no shape', shapePours({ ...by('RCP-0020'), total: null }, { dose: 15, water: 255 }) === null);
+check('Winton keeps his 2:40 finish', shapePours(by('RCP-0020'), { dose: 15, water: 255 }).finish[1] === 160);
+check('a hot brew under 2:00 is turned down', shapePours(by('RCP-0019'), { dose: 15, water: 255 }) === null);
 check('several library recipes can shape a plan', shaped > 40);
 const kasuya = shapePours(by('RCP-0016'), { dose: 20, water: 300 });
 check('Kasuya at his own dose and water keeps his pours and times', kasuya.timed && kasuya.steps.slice(1, 5).map(s => `${at(s)}:${g(s)}`).join() === '45:120,90:180,130:240,160:300');
@@ -28,7 +35,7 @@ check('the Devil hybrid closes, steeps and opens', devil.steps.map(s => s.t.spli
 check('a Switch recipe with no valve moves is turned down', shapePours(by('RCP-0007'), { dose: 15, water: 255 }) === null);
 check('a bloom beyond 4 times the dose is turned down', shapePours(by('RCP-0028'), { dose: 15, water: 255 }) === null && shapePours(by('RCP-0015'), { dose: 15, water: 255 }) === null);
 check('a far stronger recipe is turned down', shapePours(by('RCP-0030'), { dose: 15, water: 255 }) === null);
-check('more water gets longer to drain', shapePours(by('RCP-0025'), { dose: 15, water: 255 }).finish[1] === 160);
+check('extra water adds only its pour time', shapePours(by('RCP-0025'), { dose: 15, water: 255 }).finish[1] === 150);
 check('one continuous pour is turned down', shapePours(by('RCP-0017'), { dose: 15, water: 255 }) === null);
 check('floral notes lean floral, cocoa leans to body', flavourLean(['Floral'])[1] > .9 && flavourLean(['Cocoa'])[4] > .8);
 check('no known notes, no lean', flavourLean([]) === null && flavourLean(['Roasted / Savory']) === null);
